@@ -6,16 +6,18 @@ from ShrutixMusic.utils.formatters import time_to_seconds
 from ShrutixMusic.utils.inline.buttons import stream_markup_timer
 
 # ───────────── FORMAT PROGRESS BAR ─────────────
-def build_progress_bar(played, duration, size=12):
+def build_progress_bar(played: str, duration: str, size: int = 12) -> str:
+    """
+    Build a visual progress bar for the music player.
+    """
     try:
         played_sec = time_to_seconds(played)
         duration_sec = time_to_seconds(duration)
-
         if duration_sec == 0:
-            return "◉" + "─" * (size - 1)
-
-        percent = played_sec / duration_sec
-    except:
+            percent = 0
+        else:
+            percent = played_sec / duration_sec
+    except Exception:
         percent = 0
 
     pos = int(percent * size)
@@ -25,15 +27,20 @@ def build_progress_bar(played, duration, size=12):
 
 
 # ───────────── SINGLE LINE TIMER UI ─────────────
-def build_timer_line(played, duration):
-    bar = build_progress_bar(played, duration, size=12)
+def build_timer_line(played: str, duration: str) -> str:
+    """
+    Returns a single line string with played time, progress bar, and total duration.
+    """
+    bar = build_progress_bar(played, duration)
     return f"`{played} {bar} {duration}`"
 
 
 # ───────────── NOW PLAYING TEXT ─────────────
-def now_playing_text(title, played, duration, requester):
+def now_playing_text(title: str, played: str, duration: str, requester: str) -> str:
+    """
+    Generates the Now Playing text message for the player.
+    """
     timer_line = build_timer_line(played, duration)
-
     return (
         f"🎧 **Now Playing**\n\n"
         f"**🎵 Title:** {title}\n"
@@ -52,6 +59,9 @@ async def update_player(
     duration: str,
     requester: str,
 ):
+    """
+    Updates an existing player message with current playing info and progress bar.
+    """
     text = now_playing_text(title, played, duration, requester)
 
     markup = InlineKeyboardMarkup(
@@ -71,7 +81,7 @@ async def update_player(
             reply_markup=markup,
             disable_web_page_preview=True,
         )
-    except:
+    except Exception:
         pass
 
 
@@ -83,6 +93,9 @@ async def send_player(
     duration: str,
     requester: str,
 ):
+    """
+    Sends the initial Now Playing message to the chat.
+    """
     played = "00:00"
     text = now_playing_text(title, played, duration, requester)
 
