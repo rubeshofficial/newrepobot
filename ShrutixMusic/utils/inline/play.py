@@ -1,29 +1,19 @@
-from pyrogram.types import InlineKeyboardButton
+# ShrutixMusic/utils/play.py
+
+from pyrogram import Client
+from pyrogram.types import InlineKeyboardMarkup
 from ShrutixMusic.utils.formatters import time_to_seconds
+from ShrutixMusic.utils.inline import stream_markup_timer
 
-
-# ───────────── BASIC PLAY BUTTONS ─────────────
-def track_markup(_, videoid, user_id, channel, fplay):
-    return [[
-        InlineKeyboardButton(
-            text=_["P_B_1"],
-            callback_data=f"MusicStream {videoid}|{user_id}|a|{channel}|{fplay}",
-        ),
-        InlineKeyboardButton(
-            text=_["P_B_2"],
-            callback_data=f"MusicStream {videoid}|{user_id}|v|{channel}|{fplay}",
-        ),
-    ]]
-
-
-# ───────────── SPOTIFY STYLE PROGRESS BAR ─────────────
+# ───────────── FORMAT PROGRESS BAR ─────────────
 def build_progress_bar(played, duration, size=12):
-    """
-    size = bar length (12 = medium, 16 = large)
-    """
     try:
         played_sec = time_to_seconds(played)
         duration_sec = time_to_seconds(duration)
+
+        if duration_sec == 0:
+            return "◉" + "─" * (size - 1)
+
         percent = played_sec / duration_sec
     except:
         percent = 0
@@ -31,99 +21,83 @@ def build_progress_bar(played, duration, size=12):
     pos = int(percent * size)
     pos = max(0, min(pos, size - 1))
 
-    bar = "━" * pos + "◉" + "─" * (size - pos - 1)
-    return bar
+    return "━" * pos + "◉" + "─" * (size - pos - 1)
 
 
-# ───────────── FORMAT TIMER TEXT ─────────────
-def build_timer_text(played, duration):
-    return f"{played}  /  {duration}"
+# ───────────── SINGLE LINE TIMER UI ─────────────
+def build_timer_line(played, duration):
+    bar = build_progress_bar(played, duration, size=12)
+    return f"`{played} {bar} {duration}`"
 
 
-# ───────────── STREAM MARKUP WITH TIMER ─────────────
-def stream_markup_timer(_, chat_id, played, duration):
-    bar = build_progress_bar(played, duration, size=14)
-    timer = build_timer_text(played, duration)
+# ───────────── NOW PLAYING TEXT ─────────────
+def now_playing_text(title, played, duration, requester):
+    timer_line = build_timer_line(played, duration)
 
-    return [
-        [
-            InlineKeyboardButton("⏮", callback_data=f"ADMIN Replay|{chat_id}"),
-            InlineKeyboardButton("⏯", callback_data=f"ADMIN Pause|{chat_id}"),
-            InlineKeyboardButton("⏭", callback_data=f"ADMIN Skip|{chat_id}"),
-            InlineKeyboardButton("⏹", callback_data=f"ADMIN Stop|{chat_id}"),
-        ],
-        [
-            InlineKeyboardButton(
-                text=bar,
-                callback_data="GetTimer",
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                text=timer,
-                callback_data="GetTimer",
-            )
-        ],
-    ]
+    return (
+        f"🎧 **Now Playing**\n\n"
+        f"**🎵 Title:** {title}\n"
+        f"**👤 Requested by:** {requester}\n\n"
+        f"{timer_line}"
+    )
 
 
-# ───────────── STREAM MARKUP (NO TIMER) ─────────────
-def stream_markup(_, chat_id):
-    return [[
-        InlineKeyboardButton("⏮", callback_data=f"ADMIN Replay|{chat_id}"),
-        InlineKeyboardButton("⏯", callback_data=f"ADMIN Pause|{chat_id}"),
-        InlineKeyboardButton("⏭", callback_data=f"ADMIN Skip|{chat_id}"),
-        InlineKeyboardButton("⏹", callback_data=f"ADMIN Stop|{chat_id}"),
-    ]]
+# ───────────── UPDATE PLAYER MESSAGE ─────────────
+async def update_player(
+    client: Client,
+    chat_id: int,
+    message_id: int,
+    title: str,
+    played: str,
+    duration: str,
+    requester: str,
+):
+    text = now_playing_text(title, played, duration, requester)
+
+    markup = InlineKeyboardMarkup(
+        stream_markup_timer(
+            None,
+            chat_id,
+            played,
+            duration,
+        )
+    )
+
+    try:
+        await client.edit_message_text(
+            chat_id=chat_id,
+            message_id=message_id,
+            text=text,
+            reply_markup=markup,
+            disable_web_page_preview=True,
+        )
+    except:
+        pass
 
 
-# ───────────── PLAYLIST MARKUP ─────────────
-def playlist_markup(_, videoid, user_id, ptype, channel, fplay):
-    return [[
-        InlineKeyboardButton(
-            text=_["P_B_1"],
-            callback_data=f"ShrutiPlaylists {videoid}|{user_id}|{ptype}|a|{channel}|{fplay}",
-        ),
-        InlineKeyboardButton(
-            text=_["P_B_2"],
-            callback_data=f"ShrutiPlaylists {videoid}|{user_id}|{ptype}|v|{channel}|{fplay}",
-        ),
-    ]]
+# ───────────── INITIAL PLAY MESSAGE ─────────────
+async def send_player(
+    client: Client,
+    chat_id: int,
+    title: str,
+    duration: str,
+    requester: str,
+):
+    played = "00:00"
+    text = now_playing_text(title, played, duration, requester)
 
+    markup = InlineKeyboardMarkup(
+        stream_markup_timer(
+            None,
+            chat_id,
+            played,
+            duration,
+        )
+    )
 
-# ───────────── LIVE STREAM MARKUP ─────────────
-def livestream_markup(_, videoid, user_id, mode, channel, fplay):
-    return [[
-        InlineKeyboardButton(
-            text=_["P_B_3"],
-            callback_data=f"LiveStream {videoid}|{user_id}|{mode}|{channel}|{fplay}",
-        ),
-    ]]
-
-
-# ───────────── SLIDER MARKUP ─────────────
-def slider_markup(_, videoid, user_id, query, query_type, channel, fplay):
-    query = query[:20]
-
-    return [
-        [
-            InlineKeyboardButton(
-                text=_["P_B_1"],
-                callback_data=f"MusicStream {videoid}|{user_id}|a|{channel}|{fplay}",
-            ),
-            InlineKeyboardButton(
-                text=_["P_B_2"],
-                callback_data=f"MusicStream {videoid}|{user_id}|v|{channel}|{fplay}",
-            ),
-        ],
-        [
-            InlineKeyboardButton(
-                text="◁",
-                callback_data=f"slider B|{query_type}|{query}|{user_id}|{channel}|{fplay}",
-            ),
-            InlineKeyboardButton(
-                text="▷",
-                callback_data=f"slider F|{query_type}|{query}|{user_id}|{channel}|{fplay}",
-            ),
-        ],
-    ]
+    return await client.send_message(
+        chat_id,
+        text=text,
+        reply_markup=markup,
+        disable_web_page_preview=True,
+    )
