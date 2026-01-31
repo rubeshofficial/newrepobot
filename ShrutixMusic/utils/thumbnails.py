@@ -121,7 +121,7 @@ def add_corner_glow(draw, position, size, color, corner_radius, intensity=25):
     
     return glow
 
-async def gen_thumb(videoid: str) -> str:
+async def get_thumb(videoid: str) -> str:
     cache_path = os.path.join(CACHE_DIR, f"{videoid}_premium.png")
     if os.path.exists(cache_path):
         return cache_path
