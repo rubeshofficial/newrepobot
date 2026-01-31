@@ -168,14 +168,14 @@ ping_2 : "<blockquote>🏓 ᴩᴏɴɢ : <code>{0}ᴍs</code></blockquote>\n\n<bl
 queue_1 : "<blockquote>» ғᴇᴛᴄʜɪɴɢ ǫᴜᴇᴜᴇ...</blockquote>\n\n<blockquote>ᴘʟᴇᴀsᴇ ᴡᴀɪᴛ...</blockquote>"
 queue_2 : "<blockquote>» ǫᴜᴇᴜᴇ ᴇᴍᴘᴛʏ.</blockquote>"
 queue_3 : "<blockquote><u>» ᴄʟɪᴄᴋ ʜᴇʀᴇ ᴛᴏ ᴄʜᴇᴄᴋ ᴛʜᴇ ʟɪsᴛ ᴏғ ᴛʜᴇ ǫᴜᴇᴜᴇᴅ ᴛʀᴀᴄᴋs :</u> <a href={0}>ʜᴇʀᴇ</a></blockquote>"
-queue_4 : "<blockquote>➲ <b>Aᴅᴅᴇᴅ Tᴏ Qᴜᴇᴜᴇ Aᴛ #{0}</b></blockquote>\n\n<blockquote><b>‣ Tɪᴛʟᴇ :</b> {1}</blockquote>\n<blockquote><b>‣ Dᴜʀᴀᴛɪᴏɴ :</b> {2} ᴍɪɴᴜᴛᴇs</blockquote>\n<blockquote><b>‣ Rᴇǫᴜᴇsᴛᴇᴅ ʙʏ :</b> {3}</blockquote>"
+queue_4 : "<blockquote>➕ <b>Qᴜᴇᴜᴇᴅ | #{0}</b></blockquote>\n\n<blockquote><b>🎶</b> {1}</blockquote>\n<blockquote><b>⏱</b> {2} ᴍɪɴ</blockquote>\n<blockquote><b>👤</b> {3}</blockquote>"
 queue_5 : "<blockquote>ᴛʜᴇʀᴇ's ᴏɴʟʏ ᴏɴᴇ ǫᴜᴇᴜᴇᴅ ᴛʀᴀᴄᴋ ɪɴ ᴘʟᴀʏʟɪsᴛ.</blockquote>\n\n<blockquote>ᴀᴅᴅ ᴍᴏʀᴇ ᴛʀᴀᴄᴋs ᴛᴏ ᴄʜᴇᴄᴋ ʟɪsᴛ.</blockquote>"
 queue_6 : "<blockquote><b>🕚 ᴅᴜʀᴀᴛɪᴏɴ :</b> ᴜɴᴋɴᴏᴡɴ ᴅᴜʀᴀᴛɪᴏɴ sᴛʀᴇᴀᴍ</blockquote>\n\n<blockquote>ᴄʟɪᴄᴋ ᴏɴ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ ᴡʜᴏʟᴇ ǫᴜᴇᴜᴇᴅ ʟɪsᴛ.</blockquote>"
 queue_7 : "<blockquote>ᴄʟɪᴄᴋ ᴏɴ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ ᴡʜᴏʟᴇ ǫᴜᴇᴜᴇᴅ ʟɪsᴛ.</blockquote>"
 queue_8 : "<blockquote><b>{0} ᴘʟᴀʏᴇʀ</b></blockquote>\n\n<blockquote>🎄 <b>sᴛʀᴇᴀᴍɪɴɢ :</b> {1}</blockquote>\n<blockquote>🔗 <b>sᴛʀᴇᴀᴍ ᴛʏᴘᴇ :</b> {2}</blockquote>\n<blockquote>🥀 <b>ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ :</b> {3}</blockquote>\n<blockquote>{4}</blockquote>"
 
-stream_1 : "<blockquote>➲ <b>Sᴛᴀʀᴛᴇᴅ Sᴛʀᴇᴀᴍɪɴɢ |</b></blockquote>\n\n<blockquote><b>‣ Tɪᴛʟᴇ :</b> <a href={0}>{1}</a></blockquote>\n<blockquote><b>‣ Dᴜʀᴀᴛɪᴏɴ :</b> {2} ᴍɪɴᴜᴛᴇs</blockquote>\n<blockquote><b>‣ Rᴇǫᴜᴇsᴛᴇᴅ ʙʏ :</b> {3}</blockquote>"
-stream_2 : "<blockquote>➲ <b>Sᴛᴀʀᴛᴇᴅ Sᴛʀᴇᴀᴍɪɴɢ |</b></blockquote>\n\n<blockquote><b>‣ Sᴛʀᴇᴀᴍ ᴛʏᴘᴇ :</b> ʟɪᴠᴇ sᴛʀᴇᴀᴍ [ᴜʀʟ]</blockquote>\n<blockquote><b>‣ Rᴇǫᴜᴇsᴛᴇᴅ ʙʏ :</b> {0}</blockquote>"
+stream_1 : "<blockquote><b>▶️ ɴᴏᴡ ᴘʟᴀʏɪɴɢ</b></blockquote>\n\n<blockquote><b>🎶</b> <a href={0}>{1}</a></blockquote>\n<blockquote><b>⏱</b> {2} ᴍɪɴ</blockquote>\n<blockquote><b>👤</b> {3}</blockquote>"
+stream_2 : "<blockquote><b>🔴 ʟɪᴠᴇ sᴛʀᴇᴀᴍ ᴀᴄᴛɪᴠᴇ</b></blockquote>\n\n<blockquote><b>🌐</b> ᴇxᴛᴇʀɴᴀʟ ᴜʀʟ</blockquote>\n<blockquote><b>👤</b> {0}</blockquote>"
 
 CLOSE_BUTTON  : "ᴄʟᴏsᴇ"
 BACK_BUTTON : "ʙᴀᴄᴋ"
