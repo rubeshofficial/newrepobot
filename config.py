@@ -19,7 +19,7 @@ MONGO_DB_URI = getenv("mongodb+srv://drdoom2003p:drdoom2003p@cluster0.fnhjrtn.mo
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 600))
 
 # Chat id of a group for logging bot's activities
-LOGGER_ID = int(getenv("-1002367156582"))
+LOGGER_ID = int(getenv("LOGGER_ID"))
 
 # Get this value from @FallenxBot on Telegram by /id
 OWNER_ID = int(getenv("OWNER_ID", 8322325960))
