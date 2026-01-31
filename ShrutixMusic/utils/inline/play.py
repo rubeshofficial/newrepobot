@@ -1,27 +1,23 @@
-import math
 from pyrogram.types import InlineKeyboardButton
 from ShrutixMusic.utils.formatters import time_to_seconds
 
 
 # ───────────── BASIC PLAY BUTTONS ─────────────
 def track_markup(_, videoid, user_id, channel, fplay):
-    buttons = [
-        [
-            InlineKeyboardButton(
-                text=_["P_B_1"],
-                callback_data=f"MusicStream {videoid}|{user_id}|a|{channel}|{fplay}",
-            ),
-            InlineKeyboardButton(
-                text=_["P_B_2"],
-                callback_data=f"MusicStream {videoid}|{user_id}|v|{channel}|{fplay}",
-            ),
-        ],
-    ]
-    return buttons
+    return [[
+        InlineKeyboardButton(
+            text=_["P_B_1"],
+            callback_data=f"MusicStream {videoid}|{user_id}|a|{channel}|{fplay}",
+        ),
+        InlineKeyboardButton(
+            text=_["P_B_2"],
+            callback_data=f"MusicStream {videoid}|{user_id}|v|{channel}|{fplay}",
+        ),
+    ]]
 
 
-# ───────────── PROGRESS BAR HELPER ─────────────
-def build_progress_bar(played, duration, length=12):
+# ───────────── SPOTIFY STYLE PROGRESS BAR ─────────────
+def build_progress_bar(played, duration, size=7):
     try:
         played_sec = time_to_seconds(played)
         duration_sec = time_to_seconds(duration)
@@ -29,17 +25,18 @@ def build_progress_bar(played, duration, length=12):
     except:
         percent = 0
 
-    filled = int(length * percent)
-    empty = length - filled
+    pos = int(percent * size)
+    pos = max(0, min(pos, size - 1))
 
-    return "▰" * filled + "▱" * empty
+    bar = "━" * pos + "◉" + "─" * (size - pos - 1)
+    return bar
 
 
 # ───────────── STREAM MARKUP WITH TIMER ─────────────
 def stream_markup_timer(_, chat_id, played, dur):
     bar = build_progress_bar(played, dur)
 
-    buttons = [
+    return [
         [
             InlineKeyboardButton("⏮", callback_data=f"ADMIN Replay|{chat_id}"),
             InlineKeyboardButton("⏯", callback_data=f"ADMIN Pause|{chat_id}"),
@@ -48,62 +45,52 @@ def stream_markup_timer(_, chat_id, played, dur):
         ],
         [
             InlineKeyboardButton(
-                text=f"{played}  {bar}  {dur}",
+                text=bar,
                 callback_data="GetTimer",
             )
         ],
     ]
-    return buttons
 
 
 # ───────────── STREAM MARKUP (NO TIMER) ─────────────
 def stream_markup(_, chat_id):
-    buttons = [
-        [
-            InlineKeyboardButton("⏮", callback_data=f"ADMIN Replay|{chat_id}"),
-            InlineKeyboardButton("⏯", callback_data=f"ADMIN Pause|{chat_id}"),
-            InlineKeyboardButton("⏭", callback_data=f"ADMIN Skip|{chat_id}"),
-            InlineKeyboardButton("⏹", callback_data=f"ADMIN Stop|{chat_id}"),
-        ]
-    ]
-    return buttons
+    return [[
+        InlineKeyboardButton("⏮", callback_data=f"ADMIN Replay|{chat_id}"),
+        InlineKeyboardButton("⏯", callback_data=f"ADMIN Pause|{chat_id}"),
+        InlineKeyboardButton("⏭", callback_data=f"ADMIN Skip|{chat_id}"),
+        InlineKeyboardButton("⏹", callback_data=f"ADMIN Stop|{chat_id}"),
+    ]]
 
 
 # ───────────── PLAYLIST MARKUP ─────────────
 def playlist_markup(_, videoid, user_id, ptype, channel, fplay):
-    buttons = [
-        [
-            InlineKeyboardButton(
-                text=_["P_B_1"],
-                callback_data=f"ShrutiPlaylists {videoid}|{user_id}|{ptype}|a|{channel}|{fplay}",
-            ),
-            InlineKeyboardButton(
-                text=_["P_B_2"],
-                callback_data=f"ShrutiPlaylists {videoid}|{user_id}|{ptype}|v|{channel}|{fplay}",
-            ),
-        ],
-    ]
-    return buttons
+    return [[
+        InlineKeyboardButton(
+            text=_["P_B_1"],
+            callback_data=f"ShrutiPlaylists {videoid}|{user_id}|{ptype}|a|{channel}|{fplay}",
+        ),
+        InlineKeyboardButton(
+            text=_["P_B_2"],
+            callback_data=f"ShrutiPlaylists {videoid}|{user_id}|{ptype}|v|{channel}|{fplay}",
+        ),
+    ]]
 
 
 # ───────────── LIVE STREAM MARKUP ─────────────
 def livestream_markup(_, videoid, user_id, mode, channel, fplay):
-    buttons = [
-        [
-            InlineKeyboardButton(
-                text=_["P_B_3"],
-                callback_data=f"LiveStream {videoid}|{user_id}|{mode}|{channel}|{fplay}",
-            ),
-        ]
-    ]
-    return buttons
+    return [[
+        InlineKeyboardButton(
+            text=_["P_B_3"],
+            callback_data=f"LiveStream {videoid}|{user_id}|{mode}|{channel}|{fplay}",
+        ),
+    ]]
 
 
 # ───────────── SLIDER MARKUP ─────────────
 def slider_markup(_, videoid, user_id, query, query_type, channel, fplay):
     query = query[:20]
 
-    buttons = [
+    return [
         [
             InlineKeyboardButton(
                 text=_["P_B_1"],
@@ -125,4 +112,3 @@ def slider_markup(_, videoid, user_id, query, query_type, channel, fplay):
             ),
         ],
     ]
-    return buttons
