@@ -1,6 +1,6 @@
 # TgMusic/core/dir.py
 import os
-from ShrutixMusic.logging import LOGGING  # fixed import for Heroku
+from ShrutixMusic.logger import LOGGER  # fixed import for Heroku
 
 # Base directories
 BASE_DIR = os.getcwd()
