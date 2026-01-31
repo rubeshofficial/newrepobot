@@ -25,13 +25,26 @@ from config import BANNED_USERS
 from strings import get_string
 
 
+STICKER_ID = "CAACAgUAAxkBAAEBMgJn8SJ80uYZ7Jg-sJXueokitNZueQAC0Q8AAu8GKVd1IWP6F8MJVDYE"
+
+
 # ---------------- PRIVATE START ---------------- #
 
 @nand.on_message(filters.command(["start"]) & filters.private & ~BANNED_USERS)
 @LanguageStart
 async def start_pm(client, message: Message, _):
     await add_served_user(message.from_user.id)
-    await message.react("🌚")
+
+    # reaction (design only)
+    try:
+        await message.react("🌚")
+    except:
+        pass
+
+    # animated sticker (design only)
+    sticker = await message.reply_sticker(STICKER_ID)
+    await asyncio.sleep(2)
+    await sticker.delete()
 
     # ---------- WITH ARGUMENT ---------- #
     if len(message.text.split()) > 1:
@@ -40,13 +53,6 @@ async def start_pm(client, message: Message, _):
         # ---- HELP ---- #
         if name.startswith("help"):
             keyboard = help_pannel(_)
-
-            sticker = await message.reply_sticker(
-                "CAACAgUAAxkBAAEBMgJn8SJ80uYZ7Jg-sJXueokitNZueQAC0Q8AAu8GKVd1IWP6F8MJVDYE"
-            )
-            await asyncio.sleep(3)
-            await sticker.delete()
-
             return await message.reply_photo(
                 photo=config.START_IMG_URL,
                 caption=_["help_1"].format(config.SUPPORT_CHAT),
@@ -57,13 +63,13 @@ async def start_pm(client, message: Message, _):
         if name.startswith("sud"):
             await sudoers_list(client=client, message=message, _=_)
             if await is_on_off(2):
-                return await nand.send_message(
+                await nand.send_message(
                     chat_id=config.LOGGER_ID,
                     text=(
-                        f"{message.from_user.mention} ᴊᴜsᴛ sᴛᴀʀᴛᴇᴅ ᴛʜᴇ ʙᴏᴛ "
-                        f"ᴛᴏ ᴄʜᴇᴄᴋ <b>sᴜᴅᴏʟɪsᴛ</b>.\n\n"
-                        f"<b>ᴜsᴇʀ ɪᴅ :</b> <code>{message.from_user.id}</code>\n"
-                        f"<b>ᴜsᴇʀɴᴀᴍᴇ :</b> @{message.from_user.username}"
+                        f"{message.from_user.mention} started the bot to check "
+                        f"<b>sudo list</b>.\n\n"
+                        f"<b>User ID:</b> <code>{message.from_user.id}</code>\n"
+                        f"<b>Username:</b> @{message.from_user.username}"
                     ),
                 )
             return
@@ -107,50 +113,37 @@ async def start_pm(client, message: Message, _):
             )
 
             if await is_on_off(2):
-                return await nand.send_message(
+                await nand.send_message(
                     chat_id=config.LOGGER_ID,
                     text=(
-                        f"{message.from_user.mention} ᴊᴜsᴛ sᴛᴀʀᴛᴇᴅ "
-                        f"ᴛᴏ ᴄʜᴇᴄᴋ <b>ᴛʀᴀᴄᴋ ɪɴғᴏ</b>.\n\n"
-                        f"<b>ᴜsᴇʀ ɪᴅ :</b> <code>{message.from_user.id}</code>\n"
-                        f"<b>ᴜsᴇʀɴᴀᴍᴇ :</b> @{message.from_user.username}"
+                        f"{message.from_user.mention} checked track info.\n\n"
+                        f"<b>User ID:</b> <code>{message.from_user.id}</code>\n"
+                        f"<b>Username:</b> @{message.from_user.username}"
                     ),
                 )
+            return
 
     # ---------- NORMAL START ---------- #
-    else:
-        out = private_panel(_)
+    out = private_panel(_)
+    await message.reply_photo(
+        photo=config.START_IMG_URL,
+        caption=_["start_2"].format(
+            message.from_user.mention,
+            nand.mention,
+        ),
+        reply_markup=InlineKeyboardMarkup(out),
+    )
 
-        sticker = await message.reply_sticker(
-            "CAACAgUAAxkBAAEBMgJn8SJ80uYZ7Jg-sJXueokitNZueQAC0Q8AAu8GKVd1IWP6F8MJVDYE"
-        )
-        await asyncio.sleep(3)
-        await sticker.delete()
-
-        UP, CPU, RAM, DISK = await bot_sys_stats()
-
-        await message.reply_photo(
-            photo=config.START_IMG_URL,
-            caption=_["start_2"].format(
-                message.from_user.mention,
-                nand.mention,
-                UP,
-                DISK,
-                CPU,
-                RAM,
+    if await is_on_off(2):
+        await nand.send_message(
+            chat_id=config.LOGGER_ID,
+            text=(
+                f"{message.from_user.mention} started the bot.\n\n"
+                f"<b>User ID:</b> <code>{message.from_user.id}</code>\n"
+                f"<b>Username:</b> @{message.from_user.username}"
             ),
-            reply_markup=InlineKeyboardMarkup(out),
         )
 
-        if await is_on_off(2):
-            await nand.send_message(
-                chat_id=config.LOGGER_ID,
-                text=(
-                    f"{message.from_user.mention} ᴊᴜsᴛ sᴛᴀʀᴛᴇᴅ ᴛʜᴇ ʙᴏᴛ.\n\n"
-                    f"<b>ᴜsᴇʀ ɪᴅ :</b> <code>{message.from_user.id}</code>\n"
-                    f"<b>ᴜsᴇʀɴᴀᴍᴇ :</b> @{message.from_user.username}"
-                ),
-            )
 
 # ---------------- GROUP START ---------------- #
 
@@ -169,6 +162,7 @@ async def start_gp(client, message: Message, _):
         reply_markup=InlineKeyboardMarkup(out),
     )
     await add_served_chat(message.chat.id)
+
 
 # ---------------- WELCOME ---------------- #
 
