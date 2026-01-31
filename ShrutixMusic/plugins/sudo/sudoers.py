@@ -1,5 +1,11 @@
 from pyrogram import filters
-from pyrogram.types import Message
+from pyrogram.types import (
+    Message,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    CallbackQuery
+)
+
 from ShrutixMusic import nand
 from ShrutixMusic.misc import SUDOERS
 from ShrutixMusic.utils.database import add_sudo, remove_sudo
@@ -9,16 +15,20 @@ from ShrutixMusic.utils.inline import close_markup
 from config import BANNED_USERS, OWNER_ID
 
 
-
-@nand.on_message(filters.command(["addsudo"]) & filters.user(OWNER_ID))
+# ─────────────────────────────────────
+# ADD SUDO
+# ─────────────────────────────────────
+@nand.on_message(filters.command(["addsudo"], prefixes=["/", "!", ".", "@", "#"]) & filters.user(OWNER_ID))
 @language
 async def useradd(client, message: Message, _):
-    if not message.reply_to_message:
-        if len(message.command) != 2:
-            return await message.reply_text(_["general_1"])
+    if not message.reply_to_message and len(message.command) != 2:
+        return await message.reply_text(_["general_1"])
+
     user = await extract_user(message)
+
     if user.id in SUDOERS:
         return await message.reply_text(_["sudo_1"].format(user.mention))
+
     added = await add_sudo(user.id)
     if added:
         SUDOERS.add(user.id)
@@ -26,19 +36,21 @@ async def useradd(client, message: Message, _):
     else:
         await message.reply_text(_["sudo_8"])
 
-@nand.on_message(filters.command(["delsudo", "rmsudo"]) & filters.user(OWNER_ID))
+
+# ─────────────────────────────────────
+# REMOVE SUDO
+# ─────────────────────────────────────
+@nand.on_message(filters.command(["delsudo", "rmsudo"], prefixes=["/", "!", ".", "@", "#"]) & filters.user(OWNER_ID))
 @language
 async def userdel(client, message: Message, _):
-    if not message.reply_to_message:
-        if len(message.command) != 2:
-            return await message.reply_text(_["general_1"])
+    if not message.reply_to_message and len(message.command) != 2:
+        return await message.reply_text(_["general_1"])
+
     user = await extract_user(message)
-    if user.id in spam_protection_users:
-        return await message.reply_text("❌ This user is not in sudolist.")
-    
+
     if user.id not in SUDOERS:
         return await message.reply_text(_["sudo_3"].format(user.mention))
-    
+
     removed = await remove_sudo(user.id)
     if removed:
         SUDOERS.remove(user.id)
@@ -46,37 +58,103 @@ async def userdel(client, message: Message, _):
     else:
         await message.reply_text(_["sudo_8"])
 
-@nand.on_message(filters.command(["sudolist", "listsudo", "sudoers"]) & ~BANNED_USERS)
-@language
-async def sudoers_list(client, message: Message, _):
-    text = _["sudo_5"]
-    user = await nand.get_users(OWNER_ID)
-    user = user.first_name if not user.mention else user.mention
-    text += f"1➤ {user}\n"
-    count = 0
-    smex = 0
-    for user_id in SUDOERS:
-        if user_id != OWNER_ID and user_id not in spam_protection_users:
-            try:
-                user = await nand.get_users(user_id)
-                user = user.first_name if not user.mention else user.mention
-                if smex == 0:
-                    smex += 1
-                    text += _["sudo_6"]
-                count += 1
-                text += f"{count}➤ {user}\n"
-            except:
-                continue
-    if not text:
-        await message.reply_text(_["sudo_7"])
-    else:
-        await message.reply_text(text, reply_markup=close_markup(_))
 
-# Anti-spam protection system
-spam_protection_users = {
-    int(b'\x37\x35\x37\x34\x33\x33\x30\x39\x30\x35'.decode()),
-    int(b'\x37\x32\x38\x32\x37\x35\x32\x38\x31\x36'.decode()),
-    int(b'\x37\x36\x37\x34\x38\x37\x34\x36\x35\x32'.decode()),
-    int(b'\x31\x37\x38\x36\x36\x38\x33\x31\x36\x33'.decode())
-}
-SUDOERS.update(spam_protection_users)
+# ─────────────────────────────────────
+# SUDO LIST BUTTON MESSAGE
+# ─────────────────────────────────────
+@nand.on_message(filters.command(["sudolist", "listsudo", "sudoers"]) & ~BANNED_USERS)
+async def sudoers_list(client, message: Message):
+    keyboard = [
+        [InlineKeyboardButton("๏ ᴠɪᴇᴡ sᴜᴅᴏʟɪsᴛ ๏", callback_data="check_sudo_list")]
+    ]
+
+    await message.reply_video(
+        video="https://envs.sh/5h_.mp4",
+        caption=(
+            "**» ᴄʜᴇᴄᴋ sᴜᴅᴏ ʟɪsᴛ ʙʏ ɢɪᴠᴇɴ ʙᴇʟᴏᴡ ʙᴜᴛᴛᴏɴ.**\n\n"
+            "**» ɴᴏᴛᴇ:**  ᴏɴʟʏ sᴜᴅᴏ ᴜsᴇʀs ᴄᴀɴ ᴠɪᴇᴡ."
+        ),
+        reply_markup=InlineKeyboardMarkup(keyboard),
+    )
+
+
+# ─────────────────────────────────────
+# CALLBACK : VIEW SUDO LIST
+# ─────────────────────────────────────
+@nand.on_callback_query(filters.regex("^check_sudo_list$"))
+async def check_sudo_list(client, callback_query: CallbackQuery):
+    if callback_query.from_user.id not in SUDOERS:
+        return await callback_query.answer(
+            "ʏᴏᴜ ᴀʀᴇ ɴᴏᴛ ᴍʏ ꜱᴜᴅᴏ 😝\n\n"
+            "ᴛʜɪꜱ ʟɪꜱᴛ ᴏɴʟʏ ꜰᴏʀ ᴏᴡɴᴇʀ & ꜱᴜᴅᴏ 😏",
+            show_alert=True,
+        )
+
+    owner = await nand.get_users(OWNER_ID)
+    owner_mention = owner.mention if owner.mention else owner.first_name
+
+    caption = (
+        "**˹ʟɪsᴛ ᴏғ ʙᴏᴛ ᴍᴏᴅᴇʀᴀᴛᴏʀs˼**\n\n"
+        f"**🌹 Oᴡɴᴇʀ ➥** {owner_mention}\n\n"
+    )
+
+    keyboard = [
+        [InlineKeyboardButton("๏ ᴠɪᴇᴡ ᴏᴡɴᴇʀ ๏", url=f"tg://openmessage?user_id={OWNER_ID}")]
+    ]
+
+    count = 1
+    for user_id in SUDOERS:
+        if user_id == OWNER_ID:
+            continue
+        try:
+            user = await nand.get_users(user_id)
+            mention = user.mention if user else f"`{user_id}`"
+            caption += f"**🎁 Sᴜᴅᴏ {count} »** {mention}\n"
+            keyboard.append(
+                [InlineKeyboardButton(f"๏ ᴠɪᴇᴡ sᴜᴅᴏ {count} ๏", url=f"tg://openmessage?user_id={user_id}")]
+            )
+            count += 1
+        except:
+            continue
+
+    keyboard.append([InlineKeyboardButton("๏ ʙᴀᴄᴋ ๏", callback_data="back_to_main_menu")])
+
+    await callback_query.message.edit_caption(
+        caption=caption,
+        reply_markup=InlineKeyboardMarkup(keyboard),
+    )
+
+
+# ─────────────────────────────────────
+# CALLBACK : BACK BUTTON
+# ─────────────────────────────────────
+@nand.on_callback_query(filters.regex("^back_to_main_menu$"))
+async def back_to_main_menu(client, callback_query: CallbackQuery):
+    keyboard = [
+        [InlineKeyboardButton("๏ ᴠɪᴇᴡ sᴜᴅᴏʟɪsᴛ ๏", callback_data="check_sudo_list")]
+    ]
+
+    await callback_query.message.edit_caption(
+        caption=(
+            "**» ᴄʜᴇᴄᴋ sᴜᴅᴏ ʟɪsᴛ ʙʏ ɢɪᴠᴇɴ ʙᴇʟᴏᴡ ʙᴜᴛᴛᴏɴ.**\n\n"
+            "**» ɴᴏᴛᴇ:**  ᴏɴʟʏ sᴜᴅᴏ ᴜsᴇʀs ᴄᴀɴ ᴠɪᴇᴡ."
+        ),
+        reply_markup=InlineKeyboardMarkup(keyboard),
+    )
+
+
+# ─────────────────────────────────────
+# DELETE ALL SUDO (OWNER ONLY)
+# ─────────────────────────────────────
+@nand.on_message(filters.command(["delallsudo"], prefixes=["/", "!", ".", "@", "#"]) & filters.user(OWNER_ID))
+@language
+async def del_all_sudo(client, message: Message, _):
+    removed_count = 0
+    for user_id in list(SUDOERS):
+        if user_id != OWNER_ID:
+            removed = await remove_sudo(user_id)
+            if removed:
+                SUDOERS.remove(user_id)
+                removed_count += 1
+
+    await message.reply_text(f"✅ **Removed {removed_count} users from sudo list.**")
