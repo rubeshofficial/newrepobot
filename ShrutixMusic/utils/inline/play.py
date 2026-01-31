@@ -3,7 +3,7 @@
 from pyrogram import Client
 from pyrogram.types import InlineKeyboardMarkup
 from ShrutixMusic.utils.formatters import time_to_seconds
-from ShrutixMusic.utils.inline import stream_markup_timer
+from ShrutixMusic.utils.inline.buttons import stream_markup_timer
 
 # ───────────── FORMAT PROGRESS BAR ─────────────
 def build_progress_bar(played, duration, size=12):
