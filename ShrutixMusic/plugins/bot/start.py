@@ -25,7 +25,7 @@ from config import BANNED_USERS
 from strings import get_string
 
 
-STICKER_ID = "CAACAgUAAxkBAAEBMgJn8SJ80uYZ7Jg-sJXueokitNZueQAC0Q8AAu8GKVd1IWP6F8MJVDYE"
+STICKER_ID = "CAACAgUAAxkBAAEPekBo3AAB_mWTkXxjwvBYwn1GCQkNxzMAAs4bAAK38eFW8Ikze5IDzW42BA"
 
 
 # ---------------- PRIVATE START ---------------- #
@@ -209,3 +209,4 @@ async def welcome(client, message: Message):
 
         except Exception as e:
             print(e)
+
