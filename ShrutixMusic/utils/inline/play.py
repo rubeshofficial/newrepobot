@@ -17,7 +17,10 @@ def track_markup(_, videoid, user_id, channel, fplay):
 
 
 # ───────────── SPOTIFY STYLE PROGRESS BAR ─────────────
-def build_progress_bar(played, duration, size=7):
+def build_progress_bar(played, duration, size=12):
+    """
+    size = bar length (12 = medium, 16 = large)
+    """
     try:
         played_sec = time_to_seconds(played)
         duration_sec = time_to_seconds(duration)
@@ -32,9 +35,15 @@ def build_progress_bar(played, duration, size=7):
     return bar
 
 
+# ───────────── FORMAT TIMER TEXT ─────────────
+def build_timer_text(played, duration):
+    return f"{played}  /  {duration}"
+
+
 # ───────────── STREAM MARKUP WITH TIMER ─────────────
-def stream_markup_timer(_, chat_id, played, dur):
-    bar = build_progress_bar(played, dur)
+def stream_markup_timer(_, chat_id, played, duration):
+    bar = build_progress_bar(played, duration, size=14)
+    timer = build_timer_text(played, duration)
 
     return [
         [
@@ -46,6 +55,12 @@ def stream_markup_timer(_, chat_id, played, dur):
         [
             InlineKeyboardButton(
                 text=bar,
+                callback_data="GetTimer",
+            )
+        ],
+        [
+            InlineKeyboardButton(
+                text=timer,
                 callback_data="GetTimer",
             )
         ],
