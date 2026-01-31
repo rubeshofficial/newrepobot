@@ -10,44 +10,28 @@ from py_yt import VideosSearch
 from config import YOUTUBE_IMG_URL
 from ShrutixMusic.core.dir import CACHE_DIR
 
-# ================= SAFETY =================
+
+# ───────────────── CONFIG ─────────────────
 os.makedirs(CACHE_DIR, exist_ok=True)
 
-# ================= LAYOUT =================
 CANVAS_SIZE = (1280, 720)
 
-PANEL_W, PANEL_H = 1000, 320
+PANEL_W, PANEL_H = 1000, 420
 PANEL_X = (CANVAS_SIZE[0] - PANEL_W) // 2
 PANEL_Y = (CANVAS_SIZE[1] - PANEL_H) // 2
 
-THUMB_W, THUMB_H = 280, 280
-THUMB_X = PANEL_X + 40
-THUMB_Y = PANEL_Y + (PANEL_H - THUMB_H) // 2
+CORNER_RADIUS = 45
 
-TEXT_X = THUMB_X + THUMB_W + 40
-TITLE_Y = THUMB_Y + 20
-ARTIST_Y = TITLE_Y + 65
-DURATION_Y = ARTIST_Y + 42
-BAR_Y = DURATION_Y + 38
+NEON_COLOR = (255, 0, 180)
+NEON_WIDTH = 10
 
-ICONS_W, ICONS_H = 280, 60
-ICONS_X = TEXT_X
-ICONS_Y = BAR_Y + 30
+TEXT_COLOR_MAIN = (255, 255, 255)
+TEXT_COLOR_SUB = (200, 200, 200)
 
-CORNER_RADIUS = 40
-TRANSPARENCY = 90
+MAX_TITLE_WIDTH = 800
 
-MAX_TITLE_WIDTH = 580
-MAX_ARTIST_WIDTH = 580
 
-PREMIUM_COLORS = {
-    "title_black": (0, 0, 0),
-    "text_secondary": (50, 50, 50),
-    "accent_glow": (255, 105, 180, 180),
-}
-
-# ================= HELPERS =================
-
+# ───────────────── HELPERS ─────────────────
 def trim_to_width(text, font, max_w):
     ellipsis = "…"
     if font.getlength(text) <= max_w:
@@ -57,157 +41,164 @@ def trim_to_width(text, font, max_w):
     return text + ellipsis
 
 
-def get_dominant_color(img):
-    img = img.resize((40, 40)).convert("RGB")
-    colors = img.getcolors(1600)
-    if not colors:
-        return (120, 90, 200)
-    colors.sort(key=lambda x: x[0], reverse=True)
-    r, g, b = colors[0][1]
-    return (
-        min(255, int(r * 1.15)),
-        min(255, int(g * 1.15)),
-        min(255, int(b * 1.15)),
+def cinematic_vignette(img):
+    w, h = img.size
+    vignette = Image.new("L", (w, h), 0)
+    draw = ImageDraw.Draw(vignette)
+    for i in range(180):
+        draw.rectangle([i, i, w - i, h - i], outline=i)
+    vignette = vignette.filter(ImageFilter.GaussianBlur(70))
+    img.putalpha(vignette)
+    return img
+
+
+def neon_frame(canvas, rect, radius):
+    for blur in (35, 22, 12):
+        glow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+        gdraw = ImageDraw.Draw(glow)
+        gdraw.rounded_rectangle(
+            rect,
+            radius=radius,
+            outline=(*NEON_COLOR, 140),
+            width=NEON_WIDTH,
+        )
+        glow = glow.filter(ImageFilter.GaussianBlur(blur))
+        canvas.alpha_composite(glow)
+
+    draw = ImageDraw.Draw(canvas)
+    draw.rounded_rectangle(
+        rect,
+        radius=radius,
+        outline=(*NEON_COLOR, 255),
+        width=NEON_WIDTH,
     )
 
 
-def glass_panel(size, blur=18, alpha=120):
-    glass = Image.new("RGBA", size, (255, 255, 255, alpha))
-    return glass.filter(ImageFilter.GaussianBlur(blur))
+def glass_panel(size, blur=22, alpha=120):
+    panel = Image.new("RGBA", size, (255, 255, 255, alpha))
+    return panel.filter(ImageFilter.GaussianBlur(blur))
 
 
-def gradient_overlay(size, color):
-    overlay = Image.new("RGBA", size)
-    draw = ImageDraw.Draw(overlay)
-    for y in range(size[1]):
-        a = int(80 * (y / size[1]))
-        draw.line([(0, y), (size[0], y)], fill=(*color, a))
-    return overlay
-
-# ================= MAIN =================
-
+# ───────────────── MAIN ─────────────────
 async def get_thumb(videoid: str) -> str:
-    cache_path = os.path.join(CACHE_DIR, f"{videoid}_premium.png")
+    cache_path = os.path.join(CACHE_DIR, f"{videoid}_cinematic.png")
     if os.path.exists(cache_path):
         return cache_path
 
-    # ---------- YT FETCH ----------
+    # ───── FETCH YOUTUBE DATA ─────
     try:
         vs = VideosSearch(f"https://www.youtube.com/watch?v={videoid}", limit=1)
         data = (await vs.next())["result"][0]
 
-        title = re.sub(r"\W+", " ", data["title"]).title()
-        artist = data["channel"]["name"]
+        title = re.sub(r"\s+", " ", data["title"])
+        channel = data["channel"]["name"]
         duration = data.get("duration") or "LIVE"
-        thumbnail = data["thumbnails"][-1]["url"].split("?")[0]
+        thumb_url = data["thumbnails"][-1]["url"].split("?")[0]
 
     except Exception:
         return YOUTUBE_IMG_URL
 
-    # ---------- FAST DOWNLOAD ----------
-    thumb_path = os.path.join(CACHE_DIR, f"thumb_{videoid}.jpg")
-    timeout = aiohttp.ClientTimeout(total=8)
-
+    # ───── DOWNLOAD THUMB ─────
+    thumb_path = os.path.join(CACHE_DIR, f"{videoid}.jpg")
     try:
-        async with aiohttp.ClientSession(timeout=timeout) as session:
-            async with session.get(thumbnail) as resp:
-                if resp.status != 200:
-                    return YOUTUBE_IMG_URL
+        async with aiohttp.ClientSession() as session:
+            async with session.get(thumb_url) as r:
                 async with aiofiles.open(thumb_path, "wb") as f:
-                    await f.write(await resp.read())
+                    await f.write(await r.read())
     except Exception:
         return YOUTUBE_IMG_URL
 
-    # ---------- BACKGROUND ----------
     base = Image.open(thumb_path).convert("RGBA")
-    bg = base.resize(CANVAS_SIZE).filter(ImageFilter.GaussianBlur(32))
-    bg = ImageEnhance.Brightness(bg).enhance(0.55)
-    bg = ImageEnhance.Contrast(bg).enhance(1.4)
 
-    dom_color = get_dominant_color(base)
-    bg = Image.alpha_composite(bg, gradient_overlay(CANVAS_SIZE, dom_color))
+    # ───── BACKGROUND ─────
+    bg = base.resize(CANVAS_SIZE).filter(ImageFilter.GaussianBlur(42))
+    bg = ImageEnhance.Brightness(bg).enhance(0.45)
+    bg = ImageEnhance.Contrast(bg).enhance(1.6)
+    bg = cinematic_vignette(bg)
 
-    canvas = Image.new("RGBA", CANVAS_SIZE, (15, 15, 20, 255))
-    canvas = Image.alpha_composite(canvas, bg)
+    canvas = Image.new("RGBA", CANVAS_SIZE, (10, 10, 15, 255))
+    canvas.alpha_composite(bg)
 
-    # ---------- GLASS PANEL ----------
-    panel = glass_panel((PANEL_W, PANEL_H), 20, TRANSPARENCY)
+    # ───── GLASS PANEL ─────
+    panel = glass_panel((PANEL_W, PANEL_H))
     mask = Image.new("L", (PANEL_W, PANEL_H), 0)
     ImageDraw.Draw(mask).rounded_rectangle(
         (0, 0, PANEL_W, PANEL_H), CORNER_RADIUS, fill=255
     )
     canvas.paste(panel, (PANEL_X, PANEL_Y), mask)
 
+    # ───── NEON FRAME ─────
+    neon_frame(
+        canvas,
+        (
+            PANEL_X - 18,
+            PANEL_Y - 18,
+            PANEL_X + PANEL_W + 18,
+            PANEL_Y + PANEL_H + 18,
+        ),
+        CORNER_RADIUS + 8,
+    )
+
     draw = ImageDraw.Draw(canvas)
 
-    # ---------- FONTS ----------
+    # ───── FONTS ─────
     try:
-        title_font = ImageFont.truetype("ShrutixMusic/assets/font2.ttf", 52)
-        artist_font = ImageFont.truetype("ShrutixMusic/assets/font.ttf", 32)
-        small_font = ImageFont.truetype("ShrutixMusic/assets/font.ttf", 22)
+        title_font = ImageFont.truetype("ShrutixMusic/assets/font2.ttf", 56)
+        sub_font = ImageFont.truetype("ShrutixMusic/assets/font.ttf", 28)
     except:
-        title_font = artist_font = small_font = ImageFont.load_default()
+        title_font = sub_font = ImageFont.load_default()
 
-    # ---------- THUMB ----------
-    thumb = base.resize((THUMB_W, THUMB_H), Image.LANCZOS)
-    tmask = Image.new("L", (THUMB_W, THUMB_H), 0)
-    ImageDraw.Draw(tmask).rounded_rectangle((0, 0, THUMB_W, THUMB_H), 30, fill=255)
-    canvas.paste(thumb, (THUMB_X, THUMB_Y), tmask)
+    # ───── CENTER IMAGE ─────
+    img = base.resize((PANEL_W - 80, PANEL_H - 160))
+    img_x = PANEL_X + 40
+    img_y = PANEL_Y + 40
 
-    # ---------- TEXT ----------
+    imask = Image.new("L", img.size, 0)
+    ImageDraw.Draw(imask).rounded_rectangle(
+        (0, 0, img.size[0], img.size[1]), 30, fill=255
+    )
+    canvas.paste(img, (img_x, img_y), imask)
+
+    # ───── TITLE TEXT ─────
+    title_text = trim_to_width(title, title_font, MAX_TITLE_WIDTH)
+    tx = CANVAS_SIZE[0] // 2
+    ty = PANEL_Y + PANEL_H - 85
+
+    shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(shadow)
+    sdraw.text((tx + 2, ty + 2), title_text, font=title_font, fill=(0, 0, 0, 180), anchor="mm")
+    shadow = shadow.filter(ImageFilter.GaussianBlur(4))
+    canvas.alpha_composite(shadow)
+
     draw.text(
-        (TEXT_X, TITLE_Y),
-        trim_to_width(title, title_font, MAX_TITLE_WIDTH),
+        (tx, ty),
+        title_text,
         font=title_font,
-        fill=PREMIUM_COLORS["title_black"],
+        fill=TEXT_COLOR_MAIN,
+        anchor="mm",
     )
+
+    # ───── SUB INFO ─────
+    info = f"YouTube • {duration} • {channel}"
     draw.text(
-        (TEXT_X, ARTIST_Y),
-        trim_to_width(artist, artist_font, MAX_ARTIST_WIDTH),
-        font=artist_font,
-        fill=PREMIUM_COLORS["text_secondary"],
+        (tx, ty + 40),
+        info,
+        font=sub_font,
+        fill=TEXT_COLOR_SUB,
+        anchor="mm",
     )
+
+    # ───── SIGNATURE ─────
     draw.text(
-        (TEXT_X, DURATION_Y),
-        f"Duration: {duration}",
-        font=small_font,
-        fill=PREMIUM_COLORS["title_black"],
+        (CANVAS_SIZE[0] - 15, 15),
+        "Dev : @JinWoonHwi",
+        font=sub_font,
+        fill=(255, 200, 255),
+        anchor="ra",
     )
 
-    # ---------- PLAY ICONS ----------
-    icons_path = "ShrutixMusic/assets/play_icons.png"
-    if os.path.isfile(icons_path):
-        try:
-            ic = Image.open(icons_path).convert("RGBA").resize((ICONS_W, ICONS_H))
-            r, g, b, a = ic.split()
-
-            glow = Image.new("RGBA", ic.size, PREMIUM_COLORS["accent_glow"])
-            glow.putalpha(a)
-            glow = glow.filter(ImageFilter.GaussianBlur(10))
-            canvas.paste(glow, (ICONS_X - 8, ICONS_Y - 8), glow)
-
-            white = Image.new("RGBA", ic.size, (255, 255, 255, 255))
-            white.putalpha(a)
-            canvas.paste(white, (ICONS_X, ICONS_Y), white)
-
-            canvas.paste(ic, (ICONS_X, ICONS_Y), ic)
-        except:
-            pass
-
-    # ---------- SIGNATURE ----------
-    sig_bg = Image.new("RGBA", (220, 35), (0, 0, 0, 120))
-    sig_bg = sig_bg.filter(ImageFilter.GaussianBlur(6))
-    canvas.paste(sig_bg, (35, CANVAS_SIZE[1] - 50), sig_bg)
-
-    draw.text(
-        (50, CANVAS_SIZE[1] - 45),
-        "Dev: @JinWoonHwi",
-        font=small_font,
-        fill=(255, 255, 255),
-    )
-
-    # ---------- SAVE ----------
     canvas.save(cache_path, quality=100, optimize=True)
+
     try:
         os.remove(thumb_path)
     except:
