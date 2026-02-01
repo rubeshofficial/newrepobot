@@ -3,6 +3,8 @@ import config
 from ShrutixMusic import nand
 
 
+# ---------------- GROUP START PANEL ---------------- #
+
 def start_panel(_):
     buttons = [
         [
@@ -19,34 +21,40 @@ def start_panel(_):
     return buttons
 
 
+# ---------------- PRIVATE START PANEL ---------------- #
+
 def private_panel(_):
     buttons = [
         [
             InlineKeyboardButton(
                 text=_["S_B_3"],
                 url=f"https://t.me/{nand.username}?startgroup=true",
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                text=_["S_B_4"],
-                callback_data="settings_back_helper",
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                text=_["S_B_6"],
-                user_id=config.OWNER_ID,
             ),
+        ],
+        [
             InlineKeyboardButton(
                 text=_["S_B_5"],
-                url=config.SUPPORT_CHANNEL,
+                url="https://t.me/J_a_c_h_54",   # same as other repo
+            ),
+            InlineKeyboardButton(
+                text=_["S_B_12"],
+                callback_data="LG",
             ),
         ],
         [
             InlineKeyboardButton(
                 text=_["S_B_2"],
                 url=config.SUPPORT_CHAT,
+            ),
+            InlineKeyboardButton(
+                text=_["S_B_6"],
+                url=config.SUPPORT_CHANNEL,
+            ),
+        ],
+        [
+            InlineKeyboardButton(
+                text=_["S_B_4"],
+                callback_data="settings_back_helper",
             ),
         ],
     ]
