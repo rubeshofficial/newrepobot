@@ -71,8 +71,8 @@ async def sudoers_list(client, message: Message):
     await message.reply_video(
         video="https://envs.sh/5h_.mp4",
         caption=(
-            "**» ᴄʜᴇᴄᴋ sᴜᴅᴏ ʟɪsᴛ ʙʏ ɢɪᴠᴇɴ ʙᴇʟᴏᴡ ʙᴜᴛᴛᴏɴ.**\n\n"
-            "**» ɴᴏᴛᴇ:**  ᴏɴʟʏ sᴜᴅᴏ ᴜsᴇʀs ᴄᴀɴ ᴠɪᴇᴡ."
+            "» ᴄʜᴇᴄᴋ sᴜᴅᴏ ʟɪsᴛ ʙʏ ɢɪᴠᴇɴ ʙᴇʟᴏᴡ ʙᴜᴛᴛᴏɴ.**\n\n"
+            "» ɴᴏᴛᴇ: ᴏɴʟʏ sᴜᴅᴏ ᴜsᴇʀs ᴄᴀɴ ᴠɪᴇᴡ."
         ),
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
@@ -94,8 +94,8 @@ async def check_sudo_list(client, callback_query: CallbackQuery):
     owner_mention = owner.mention if owner.mention else owner.first_name
 
     caption = (
-        "**˹ʟɪsᴛ ᴏғ ʙᴏᴛ ᴍᴏᴅᴇʀᴀᴛᴏʀs˼**\n\n"
-        f"**🌹 Oᴡɴᴇʀ ➥** {owner_mention}\n\n"
+        "˹ʟɪsᴛ ᴏғ ʙᴏᴛ ᴍᴏᴅᴇʀᴀᴛᴏʀs˼\n\n"
+        f"🌹 Oᴡɴᴇʀ ➥ {owner_mention}\n\n"
     )
 
     keyboard = [
@@ -109,7 +109,7 @@ async def check_sudo_list(client, callback_query: CallbackQuery):
         try:
             user = await nand.get_users(user_id)
             mention = user.mention if user else f"`{user_id}`"
-            caption += f"**🎁 Sᴜᴅᴏ {count} »** {mention}\n"
+            caption += f"🎁 Sᴜᴅᴏ {count} » {mention}\n"
             keyboard.append(
                 [InlineKeyboardButton(f"๏ ᴠɪᴇᴡ sᴜᴅᴏ {count} ๏", url=f"tg://openmessage?user_id={user_id}")]
             )
@@ -136,8 +136,8 @@ async def back_to_main_menu(client, callback_query: CallbackQuery):
 
     await callback_query.message.edit_caption(
         caption=(
-            "**» ᴄʜᴇᴄᴋ sᴜᴅᴏ ʟɪsᴛ ʙʏ ɢɪᴠᴇɴ ʙᴇʟᴏᴡ ʙᴜᴛᴛᴏɴ.**\n\n"
-            "**» ɴᴏᴛᴇ:**  ᴏɴʟʏ sᴜᴅᴏ ᴜsᴇʀs ᴄᴀɴ ᴠɪᴇᴡ."
+            "» ᴄʜᴇᴄᴋ sᴜᴅᴏ ʟɪsᴛ ʙʏ ɢɪᴠᴇɴ ʙᴇʟᴏᴡ ʙᴜᴛᴛᴏɴ.\n\n"
+            "» ɴᴏᴛᴇ: ᴏɴʟʏ sᴜᴅᴏ ᴜsᴇʀs ᴄᴀɴ ᴠɪᴇᴡ."
         ),
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
@@ -157,4 +157,5 @@ async def del_all_sudo(client, message: Message, _):
                 SUDOERS.remove(user_id)
                 removed_count += 1
 
-    await message.reply_text(f"✅ **Removed {removed_count} users from sudo list.**")
+    await message.reply_text(f"✅ Removed {removed_count} users from sudo list.")
+
