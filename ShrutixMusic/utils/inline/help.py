@@ -45,7 +45,7 @@ def help_pannel(_, START: Union[bool, int] = None):
                 ),
                 InlineKeyboardButton(
                     text=_["H_B_31"],
-                    callback_data="help_callback hb11",
+                    callback_data="help_callback hb6",
                 ),
                 InlineKeyboardButton(
                     text=_["H_B_29"],
@@ -55,7 +55,7 @@ def help_pannel(_, START: Union[bool, int] = None):
             [
                 InlineKeyboardButton(
                     text=_["H_B_33"],
-                    callback_data="help_callback hb6",
+                    callback_data="help_callback hb11",
                 ),
                 InlineKeyboardButton(
                     text=_["H_B_30"],
