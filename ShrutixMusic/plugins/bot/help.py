@@ -1,3 +1,5 @@
+# ShrutixMusic/plugins/bot/help.py
+
 from typing import Union
 
 from pyrogram import filters, types
@@ -16,58 +18,57 @@ from strings import get_string, helpers
 # ---------------- PRIVATE HELP ---------------- #
 
 @nand.on_message(filters.command(["help"]) & filters.private & ~BANNED_USERS)
+async def helper_private_msg(client: nand, message: Message):
+    """Private help via message"""
+    try:
+        await message.delete()
+    except:
+        pass
+
+    language = await get_lang(message.chat.id)
+    _ = get_string(language)
+    keyboard = help_pannel(_, private=True)
+
+    await message.reply_photo(
+        photo=START_IMG_URL,
+        caption=helpers.HELP_1,
+        reply_markup=keyboard,
+        disable_web_page_preview=True,
+    )
+
+
 @nand.on_callback_query(filters.regex("settings_back_helper") & ~BANNED_USERS)
-async def helper_private(
-    client: nand, update: Union[types.Message, types.CallbackQuery]
-):
-    is_callback = isinstance(update, types.CallbackQuery)
+async def helper_private_cb(client: nand, query: types.CallbackQuery):
+    """Private help via callback button"""
+    try:
+        await query.answer()
+    except:
+        pass
 
-    if is_callback:
-        try:
-            await update.answer()
-        except:
-            pass
+    chat_id = query.message.chat.id
+    language = await get_lang(chat_id)
+    _ = get_string(language)
+    keyboard = help_pannel(_, private=True)
 
-        chat_id = update.message.chat.id
-        language = await get_lang(chat_id)
-        _ = get_string(language)
-
-        keyboard = help_pannel(_, True)
-
-        try:
-            await update.edit_message_text(
-                _["help_1"].format(SUPPORT_CHAT),
-                reply_markup=keyboard,
-                disable_web_page_preview=True,
-            )
-        except MessageNotModified:
-            pass
-
-    else:
-        try:
-            await update.delete()
-        except:
-            pass
-
-        language = await get_lang(update.chat.id)
-        _ = get_string(language)
-
-        keyboard = help_pannel(_)
-        await update.reply_photo(
-            photo=START_IMG_URL,
-            caption=_["help_1"].format(SUPPORT_CHAT),
+    try:
+        await query.edit_message_text(
+            helpers.HELP_1,
             reply_markup=keyboard,
+            disable_web_page_preview=True,
         )
+    except MessageNotModified:
+        pass
 
 
 # ---------------- GROUP HELP ---------------- #
 
 @nand.on_message(filters.command(["help"]) & filters.group & ~BANNED_USERS)
 @LanguageStart
-async def help_com_group(client, message: Message, _):
+async def helper_group(client: nand, message: Message, _):
+    """Help in group chats"""
     keyboard = private_help_panel(_)
     await message.reply_text(
-        _["help_2"],
+        helpers.HELP_2,
         reply_markup=InlineKeyboardMarkup(keyboard),
         disable_web_page_preview=True,
     )
@@ -77,16 +78,19 @@ async def help_com_group(client, message: Message, _):
 
 @nand.on_callback_query(filters.regex("^help_callback") & ~BANNED_USERS)
 @languageCB
-async def helper_cb(client, CallbackQuery, _):
+async def helper_cb(client: nand, query: types.CallbackQuery, _):
+    """Callback handler for all help buttons"""
     try:
-        await CallbackQuery.answer()
+        await query.answer()
     except:
         pass
 
-    callback_data = CallbackQuery.data.strip()
-    cb = callback_data.split(None, 1)[1]
-
-    keyboard = help_back_markup(_)
+    callback_data = query.data.strip()
+    # Expect format: "help_callback hbX"
+    parts = callback_data.split(None, 1)
+    if len(parts) < 2:
+        return
+    cb_key = parts[1]
 
     HELP_MAP = {
         "hb1": helpers.HELP_1,
@@ -106,12 +110,13 @@ async def helper_cb(client, CallbackQuery, _):
         "hb15": helpers.HELP_15,
     }
 
-    text = HELP_MAP.get(cb)
+    text = HELP_MAP.get(cb_key)
     if not text:
         return
 
+    keyboard = help_back_markup(_)
     try:
-        await CallbackQuery.edit_message_text(
+        await query.edit_message_text(
             text,
             reply_markup=keyboard,
             disable_web_page_preview=True,
