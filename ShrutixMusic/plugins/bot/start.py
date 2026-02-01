@@ -1,5 +1,6 @@
 import time
 import asyncio
+import random
 
 from pyrogram import filters
 from pyrogram.enums import ChatType
@@ -27,6 +28,14 @@ from strings import get_string
 
 STICKER_ID = "CAACAgIAAxkBAAEBAjVnjyrcOqBOoPgtfLpcN3vlL7h4eAAC5SsAAmMK-UnNyZDgYsxtfjYE"
 
+# ❤️ Telegram Message Effect IDs ❤️
+EFFECT_ID = [
+    5046509860389126442,
+    5107584321108051014,
+    5104841245755180586,
+    5159385139981059251,
+]
+
 
 # ---------------- PRIVATE START ---------------- #
 
@@ -34,12 +43,6 @@ STICKER_ID = "CAACAgIAAxkBAAEBAjVnjyrcOqBOoPgtfLpcN3vlL7h4eAAC5SsAAmMK-UnNyZDgYs
 @LanguageStart
 async def start_pm(client, message: Message, _):
     await add_served_user(message.from_user.id)
-
-    # reaction
-    try:
-        await message.react("🌚")
-    except:
-        pass
 
     # sticker animation
     sticker = await message.reply_sticker(STICKER_ID)
@@ -129,6 +132,7 @@ async def start_pm(client, message: Message, _):
     await nand.send_photo(
         chat_id=message.chat.id,
         photo=config.START_IMG_URL,
+        message_effect_id=random.choice(EFFECT_ID),  # ❤️ EFFECT ENABLED ❤️
         caption=_["start_2"].format(
             message.from_user.mention,
             nand.mention,
