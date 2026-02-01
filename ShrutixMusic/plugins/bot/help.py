@@ -12,31 +12,40 @@ from config import BANNED_USERS, START_IMG_URL, SUPPORT_CHAT
 from strings import get_string, helpers
 
 
+# ---------------- PRIVATE HELP ---------------- #
+
 @nand.on_message(filters.command(["help"]) & filters.private & ~BANNED_USERS)
 @nand.on_callback_query(filters.regex("settings_back_helper") & ~BANNED_USERS)
 async def helper_private(
     client: nand, update: Union[types.Message, types.CallbackQuery]
 ):
     is_callback = isinstance(update, types.CallbackQuery)
+
     if is_callback:
         try:
             await update.answer()
         except:
             pass
+
         chat_id = update.message.chat.id
         language = await get_lang(chat_id)
         _ = get_string(language)
+
         keyboard = help_pannel(_, True)
         await update.edit_message_text(
-            _["help_1"].format(SUPPORT_CHAT), reply_markup=keyboard
+            _["help_1"].format(SUPPORT_CHAT),
+            reply_markup=keyboard,
         )
+
     else:
         try:
             await update.delete()
         except:
             pass
+
         language = await get_lang(update.chat.id)
         _ = get_string(language)
+
         keyboard = help_pannel(_)
         await update.reply_photo(
             photo=START_IMG_URL,
@@ -45,19 +54,28 @@ async def helper_private(
         )
 
 
+# ---------------- GROUP HELP ---------------- #
+
 @nand.on_message(filters.command(["help"]) & filters.group & ~BANNED_USERS)
 @LanguageStart
 async def help_com_group(client, message: Message, _):
     keyboard = private_help_panel(_)
-    await message.reply_text(_["help_2"], reply_markup=InlineKeyboardMarkup(keyboard))
+    await message.reply_text(
+        _["help_2"],
+        reply_markup=InlineKeyboardMarkup(keyboard),
+    )
 
+
+# ---------------- HELP CALLBACK ---------------- #
 
 @nand.on_callback_query(filters.regex("help_callback") & ~BANNED_USERS)
 @languageCB
 async def helper_cb(client, CallbackQuery, _):
     callback_data = CallbackQuery.data.strip()
     cb = callback_data.split(None, 1)[1]
+
     keyboard = help_back_markup(_)
+
     if cb == "hb1":
         await CallbackQuery.edit_message_text(helpers.HELP_1, reply_markup=keyboard)
     elif cb == "hb2":
