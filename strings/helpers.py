@@ -18,7 +18,7 @@ HELP_1 = """<blockquote><b><u>⊚ ᴀᴅᴍɪɴ ᴄᴏᴍᴍᴀɴᴅs :</u></b><
 <blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/JinWoonHwi'>𝚨ᴅɪ𝛕ʏ𝛂 ‹𝟑❤️‍🩹</a></blockquote>
 """
 
-HELP_2 = """<b><u>⊚ ᴀᴜᴛʜ ᴜsᴇʀs :</b></u>
+HELP_2 = """<blockquote><b><u>⊚ ᴀᴜᴛʜ ᴜsᴇʀs :</u></b></blockquote>
 
 ➻ ᴀᴜᴛʜ ᴜsᴇʀs ᴄᴀɴ ᴜsᴇ ᴀᴅᴍɪɴ ʀɪɢʜᴛs ᴡɪᴛʜᴏᴜᴛ ᴄʜᴀᴛ ᴀᴅᴍɪɴʀɪɢʜᴛs.
 
@@ -29,11 +29,11 @@ HELP_2 = """<b><u>⊚ ᴀᴜᴛʜ ᴜsᴇʀs :</b></u>
 <blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/JinWoonHwi'>𝚨ᴅɪ𝛕ʏ𝛂 ‹𝟑❤️‍🩹</a></blockquote>
 """
 
-HELP_3 = """<u><b>⊚ ʙʀᴏᴀᴅᴄᴀsᴛ ғᴇᴀᴛᴜʀᴇ</b></u> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs] :
+HELP_3 = """<blockquote><b><u>⊚ ʙʀᴏᴀᴅᴄᴀsᴛ ғᴇᴀᴛᴜʀᴇ</u></b> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs] :</blockquote>
 
 /broadcast [ᴍᴇssᴀɢᴇ ᴏʀ ʀᴇᴩʟʏ ᴛᴏ ᴀ ᴍᴇssᴀɢᴇ] : ʙʀᴏᴀᴅᴄᴀsᴛ ᴛᴏ ᴀʟʟ sᴇʀᴠᴇᴅ ᴄʜᴀᴛs.
 
-<b><u>➻ ʙʀᴏᴀᴅᴄᴀsᴛɪɴɢ ᴍᴏᴅᴇs :</u></b>
+<blockquote><b><u>➻ ʙʀᴏᴀᴅᴄᴀsᴛɪɴɢ ᴍᴏᴅᴇs :</u></b></blockquote>
 <b>-pin</b> : ᴩɪɴ ᴍᴇssᴀɢᴇs ɪɴ sᴇʀᴠᴇᴅ ᴄʜᴀᴛs.
 <b>-pinloud</b> : ᴩɪɴ ᴀɴᴅ ɴᴏᴛɪғʏ ᴍᴇᴍʙᴇʀs.
 <b>-user</b> : ʙʀᴏᴀᴅᴄᴀsᴛ ᴛᴏ ᴜsᴇʀs ᴡʜᴏ sᴛᴀʀᴛᴇᴅ ʙᴏᴛ.
@@ -45,7 +45,7 @@ HELP_3 = """<u><b>⊚ ʙʀᴏᴀᴅᴄᴀsᴛ ғᴇᴀᴛᴜʀᴇ</b></u> [ᴏɴ
 <blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/JinWoonHwi'>𝚨ᴅɪ𝛕ʏ𝛂 ‹𝟑❤️‍🩹</a></blockquote>
 """
 
-HELP_4 = """<u><b>⊚ ᴄʜᴀᴛ ʙʟᴀᴄᴋʟɪsᴛ</b></u> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs]
+HELP_4 = """<blockquote><b><u>⊚ ᴄʜᴀᴛ ʙʟᴀᴄᴋʟɪsᴛ</u></b> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs]</blockquote>
 
 /blacklistchat [ᴄʜᴀᴛ ɪᴅ] : ʙʟᴀᴄᴋʟɪsᴛ ᴀ ᴄʜᴀᴛ.
 /whitelistchat [ᴄʜᴀᴛ ɪᴅ] : ᴡʜɪᴛᴇʟɪsᴛ ᴄʜᴀᴛ.
@@ -63,7 +63,7 @@ HELP_5 = """<u><b>⊚ ʙʟᴏᴄᴋ ᴜsᴇʀs</b></u> [ᴏɴʟʏ ғᴏʀ sᴜ�
 <blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/JinWoonHwi'>𝚨ᴅɪ𝛕ʏ𝛂 ‹𝟑❤️‍🩹</a></blockquote>
 """
 
-HELP_6 = """<u><b>⊚ ᴄʜᴀɴɴᴇʟ ᴩʟᴀʏ ᴄᴏᴍᴍᴀɴᴅs</b></u>
+HELP_6 = """<blockquote><b><u>⊚ ᴄʜᴀɴɴᴇʟ ᴩʟᴀʏ ᴄᴏᴍᴍᴀɴᴅs</u></b></blockquote>
 
 /cplay : sᴛᴀʀᴛ ᴀᴜᴅɪᴏ ᴛʀᴀᴄᴋ ɪɴ ᴄʜᴀɴɴᴇʟ.
 /cvplay : sᴛᴀʀᴛ ᴠɪᴅᴇᴏ ᴛʀᴀᴄᴋ ɪɴ ᴄʜᴀɴɴᴇʟ.
@@ -73,7 +73,7 @@ HELP_6 = """<u><b>⊚ ᴄʜᴀɴɴᴇʟ ᴩʟᴀʏ ᴄᴏᴍᴍᴀɴᴅs</b></u>
 <blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/JinWoonHwi'>𝚨ᴅɪ𝛕ʏ𝛂 ‹𝟑❤️‍🩹</a></blockquote>
 """
 
-HELP_7 = """<u><b>⊚ ɢʟᴏʙᴀʟ ʙᴀɴ ғᴇᴀᴛᴜʀᴇ</b></u> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs]
+HELP_7 = """<blockquote><b><u>⊚ ɢʟᴏʙᴀʟ ʙᴀɴ ғᴇᴀᴛᴜʀᴇ</u></b> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs]</blockquote>
 
 /gban [ᴜsᴇʀ] : ɢʟᴏʙᴀʟʟʏ ʙᴀɴ ᴜsᴇʀ.
 /ungban [ᴜsᴇʀ] : ᴜɴʙᴀɴ ᴜsᴇʀ.
@@ -90,7 +90,7 @@ HELP_8 = """<b><u>⊚ ʟᴏᴏᴘ sᴛʀᴇᴀᴍ</b></u>
 <blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/JinWoonHwi'>𝚨ᴅɪ𝛕ʏ𝛂 ‹𝟑❤️‍🩹</a></blockquote>
 """
 
-HELP_9 = """<u><b>⊚ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴍᴏᴅᴇ</b></u> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs]
+HELP_9 = """<blockquote><b><u>⊚ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴍᴏᴅᴇ</u></b> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs]</blockquote>
 
 /logs : ɢᴇᴛ ʙᴏᴛ ʟᴏɢs.
 /logger [enable/disable] : sᴛᴀʀᴛ/ᴅɪsᴀʙʟᴇ ʟᴏɢɢɪɴɢ.
@@ -99,7 +99,7 @@ HELP_9 = """<u><b>⊚ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴍᴏᴅᴇ</b></u> [ᴏɴ�
 <blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/JinWoonHwi'>𝚨ᴅɪ𝛕ʏ𝛂 ‹𝟑❤️‍🩹</a></blockquote>
 """
 
-HELP_10 = """<b><u>⊚ ᴘɪɴɢ & sᴛᴀᴛs</b></u>
+HELP_10 = """<blockquote><b><u>⊚ ᴘɪɴɢ & sᴛᴀᴛs</u></b></blockquote>
 
 /start : sᴛᴀʀᴛ ʙᴏᴛ.
 /help : ʜᴇʟᴩ ᴍᴇɴᴜ.
@@ -109,7 +109,7 @@ HELP_10 = """<b><u>⊚ ᴘɪɴɢ & sᴛᴀᴛs</b></u>
 <blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/JinWoonHwi'>𝚨ᴅɪ𝛕ʏ𝛂 ‹𝟑❤️‍🩹</a></blockquote>
 """
 
-HELP_11 = """<u><b>⊚ ᴩʟᴀʏ ᴄᴏᴍᴍᴀɴᴅs</b></u>
+HELP_11 = """<blockquote><b><u>⊚ ᴩʟᴀʏ ᴄᴏᴍᴍᴀɴᴅs</u></b></blockquote>
 
 <b>v :</b> ᴠɪᴅᴇᴏ ᴩʟᴀʏ
 <b>force :</b> ғᴏʀᴄᴇ ᴩʟᴀʏ
