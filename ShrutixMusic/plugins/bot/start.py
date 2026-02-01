@@ -35,13 +35,13 @@ STICKER_ID = "CAACAgIAAxkBAAEBAjVnjyrcOqBOoPgtfLpcN3vlL7h4eAAC5SsAAmMK-UnNyZDgYs
 async def start_pm(client, message: Message, _):
     await add_served_user(message.from_user.id)
 
-    # reaction (design only)
+    # reaction
     try:
         await message.react("🌚")
     except:
         pass
 
-    # animated sticker (design only)
+    # sticker animation
     sticker = await message.reply_sticker(STICKER_ID)
     await asyncio.sleep(2)
     await sticker.delete()
@@ -53,10 +53,12 @@ async def start_pm(client, message: Message, _):
         # ---- HELP ---- #
         if name.startswith("help"):
             keyboard = help_pannel(_)
-            return await message.reply_photo(
+            return await nand.send_photo(
+                chat_id=message.chat.id,
                 photo=config.START_IMG_URL,
                 caption=_["help_1"].format(config.SUPPORT_CHAT),
                 reply_markup=keyboard,
+                has_spoiler=True,
             )
 
         # ---- SUDO ---- #
@@ -66,8 +68,7 @@ async def start_pm(client, message: Message, _):
                 await nand.send_message(
                     chat_id=config.LOGGER_ID,
                     text=(
-                        f"{message.from_user.mention} started the bot to check "
-                        f"<b>sudo list</b>.\n\n"
+                        f"{message.from_user.mention} checked <b>sudo list</b>.\n\n"
                         f"<b>User ID:</b> <code>{message.from_user.id}</code>\n"
                         f"<b>Username:</b> @{message.from_user.username}"
                     ),
@@ -123,15 +124,17 @@ async def start_pm(client, message: Message, _):
                 )
             return
 
-    # ---------- NORMAL START ---------- #
+    # ---------- NORMAL PRIVATE START ---------- #
     out = private_panel(_)
-    await message.reply_photo(
+    await nand.send_photo(
+        chat_id=message.chat.id,
         photo=config.START_IMG_URL,
         caption=_["start_2"].format(
             message.from_user.mention,
             nand.mention,
         ),
         reply_markup=InlineKeyboardMarkup(out),
+        has_spoiler=True,
     )
 
     if await is_on_off(2):
@@ -209,5 +212,3 @@ async def welcome(client, message: Message):
 
         except Exception as e:
             print(e)
-
-
