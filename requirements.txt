@@ -27,8 +27,8 @@ yt-dlp>=2026.01.01
 youtube-search
 youtube-search-python>=1.6.6
 py-yt-search
-bass=g=6:f=110:w=0.6,
-treble=g=3,
-loudnorm,
+treble=g=3
+loudnorm
 acompressor
 ffmpeg
+bass=g=6:f=110:w=0.6
