@@ -13,8 +13,7 @@ from ShrutixMusic.core.dir import CACHE_DIR
 
 # ================= BASIC =================
 os.makedirs(CACHE_DIR, exist_ok=True)
-
-CANVAS_SIZE = (1280, 720)  # ⚠️ VERY IMPORTANT (DO NOT CHANGE)
+CANVAS_SIZE = (1280, 720)  # ⚠️ DO NOT CHANGE
 
 # ================= LAYOUT =================
 PANEL_W, PANEL_H = 1040, 360
@@ -32,7 +31,6 @@ DURATION_Y = ARTIST_Y + 45
 ICON_Y = DURATION_Y + 45
 
 CORNER_RADIUS = 36
-
 MAX_TITLE_WIDTH = 560
 MAX_ARTIST_WIDTH = 560
 
@@ -42,8 +40,7 @@ COLORS = {
     "title": (255, 255, 255),
     "artist": (200, 200, 210),
     "duration": (170, 170, 180),
-    "accent": (255, 85, 165),
-    "signature": (255, 215, 0),  # 🟡 YELLOW SIGNATURE
+    "signature": (255, 215, 0),
 }
 
 # ================= HELPERS =================
@@ -66,7 +63,7 @@ async def get_thumb(videoid: str) -> str:
     if os.path.exists(cache):
         return cache
 
-    # ---------- FETCH YT ----------
+    # ---------- FETCH YOUTUBE ----------
     try:
         vs = VideosSearch(f"https://www.youtube.com/watch?v={videoid}", limit=1)
         data = (await vs.next())["result"][0]
@@ -90,10 +87,10 @@ async def get_thumb(videoid: str) -> str:
 
     base = Image.open(thumb_file).convert("RGBA")
 
-    # ---------- BACKGROUND (FAST + CLEAN) ----------
+    # ---------- BACKGROUND ----------
     bg = base.resize(CANVAS_SIZE, Image.BILINEAR)
     bg = ImageEnhance.Brightness(bg).enhance(0.55)
-    bg = bg.filter(ImageFilter.GaussianBlur(18))
+    bg = bg.filter(ImageFilter.GaussianBlur(10))  # RAM SAFE
 
     canvas = Image.new("RGBA", CANVAS_SIZE)
     canvas.alpha_composite(bg)
@@ -150,32 +147,32 @@ async def get_thumb(videoid: str) -> str:
         fill=COLORS["duration"]
     )
 
-    # ---------- PLAY ICON (FIXED + PRO) ----------
-icon_path = "ShrutixMusic/assets/play_icons.png"
-if os.path.isfile(icon_path):
-    ic = Image.open(icon_path).convert("RGBA")
+    # ---------- PLAY ICON (PERFECT RATIO) ----------
+    icon_path = "ShrutixMusic/assets/play_icons.png"
+    if os.path.isfile(icon_path):
+        ic = Image.open(icon_path).convert("RGBA")
 
-    # Target height (no compression)
-    TARGET_H = 58
-    ratio = ic.width / ic.height
-    new_w = int(TARGET_H * ratio)
+        TARGET_H = 58
+        ratio = ic.width / ic.height
+        new_w = int(TARGET_H * ratio)
+        ic = ic.resize((new_w, TARGET_H), Image.LANCZOS)
 
-    ic = ic.resize((new_w, TARGET_H), Image.LANCZOS)
+        shadow = Image.new("RGBA", (new_w + 8, TARGET_H + 8), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shadow)
+        sd.rounded_rectangle(
+            (4, 4, new_w + 4, TARGET_H + 4),
+            radius=18,
+            fill=(0, 0, 0, 120)
+        )
+        shadow = shadow.filter(ImageFilter.GaussianBlur(6))
 
-    # 🔥 Soft shadow (premium look)
-    shadow = Image.new("RGBA", (new_w + 8, TARGET_H + 8), (0, 0, 0, 0))
-    shadow_draw = ImageDraw.Draw(shadow)
-    shadow_draw.rounded_rectangle(
-        (4, 4, new_w + 4, TARGET_H + 4),
-        radius=18,
-        fill=(0, 0, 0, 120)
-    )
-    shadow = shadow.filter(ImageFilter.GaussianBlur(6))
+        canvas.alpha_composite(shadow, (TEXT_X - 4, ICON_Y - 2))
+        canvas.alpha_composite(ic, (TEXT_X, ICON_Y))
 
-    canvas.alpha_composite(shadow, (TEXT_X - 4, ICON_Y - 2))
-    canvas.alpha_composite(ic, (TEXT_X, ICON_Y))
+        ic.close()
+        shadow.close()
 
-    # ---------- SIGNATURE (YELLOW) ----------
+    # ---------- SIGNATURE ----------
     draw.text(
         (40, 680),
         "Dev: @JinWoonHwi",
@@ -185,9 +182,28 @@ if os.path.isfile(icon_path):
 
     # ---------- SAVE ----------
     canvas.save(cache, quality=95, optimize=True)
+
+    # ---------- CLEANUP (VERY IMPORTANT) ----------
+    base.close()
+    bg.close()
+    panel.close()
+    canvas.close()
+    thumb.close()
+
     try:
         os.remove(thumb_file)
     except:
         pass
+
+    # ---------- CACHE LIMIT ----------
+    files = sorted(
+        [os.path.join(CACHE_DIR, f) for f in os.listdir(CACHE_DIR)],
+        key=os.path.getmtime
+    )
+    for f in files[:-20]:
+        try:
+            os.remove(f)
+        except:
+            pass
 
     return cache
