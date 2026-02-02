@@ -472,7 +472,8 @@ class YouTubeAPI:
                     audio_url = songData['audio_url']                    
                     result = await download_with_requests(audio_url, filepath, headers)
                     if result:
-                        return result
+                        await enhance_audio(filepath)
+                        return filepath
                     
                     return None
                     
