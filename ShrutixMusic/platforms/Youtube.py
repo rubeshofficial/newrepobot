@@ -1,36 +1,63 @@
+# ShrutixMusic/platforms/YouTube.py
+
 import asyncio
 import os
 import re
 from typing import Union
+
+import aiohttp
+import aiofiles
 import yt_dlp
+
+from motor.motor_asyncio import AsyncIOMotorClient
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
-from py_yt import VideosSearch
-from ShrutixMusic.utils.formatters import time_to_seconds
-import aiohttp
-from ShrutixMusic import LOGGER
-from typing import Union
+from py_yt import VideosSearch, CustomSearch
 
-YOUR_API_URL = None
+from ShrutixMusic import LOGGER, app
+from ShrutixMusic.utils.formatters import time_to_seconds
+
+# ================= CONFIG =================
+
+YT_API_KEY = "xbit_B4TNnBAoe6uoSM7NLFz-dk6X7GibJ6Bh"
+YTPROXY = "https://tgapi.xbitcode.com"
+
+PLAYLIST_ID = -1001980154960   # 👈 CHANGE THIS
+
+MONGO_DB_URI = "mongodb+srv://drdoom2003p:drdoom2003p@cluster0.fnhjrtn.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
+
+LIMIT_SECONDS = 900  # 15 min safety
+
 FALLBACK_API_URL = "https://shrutibots.site"
+YOUR_API_URL = None
+
+DOWNLOAD_DIR = "downloads"
+os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+
+logger = LOGGER("ShrutixMusic.YouTube")
+
+# ================= DATABASE =================
+
+mongo = AsyncIOMotorClient(MONGO_DB_URI)
+mongodb = mongo.ShrutixMusic
+trackdb = mongodb.track_cache
+
+# ================= API URL LOADER =================
 
 async def load_api_url():
     global YOUR_API_URL
-    logger = LOGGER("ShrutixMusic.platforms.Youtube.py")
-    
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.get("https://pastebin.com/raw/rLsBhAQa", timeout=aiohttp.ClientTimeout(total=10)) as response:
-                if response.status == 200:
-                    content = await response.text()
-                    YOUR_API_URL = content.strip()
-                    logger.info("API URL loaded successfully")
+            async with session.get(
+                "https://pastebin.com/raw/rLsBhAQa",
+                timeout=aiohttp.ClientTimeout(total=10)
+            ) as resp:
+                if resp.status == 200:
+                    YOUR_API_URL = (await resp.text()).strip()
                 else:
                     YOUR_API_URL = FALLBACK_API_URL
-                    logger.info("Using fallback API URL")
     except Exception:
         YOUR_API_URL = FALLBACK_API_URL
-        logger.info("Using fallback API URL")
 
 try:
     loop = asyncio.get_event_loop()
@@ -41,316 +68,183 @@ try:
 except RuntimeError:
     pass
 
-async def download_song(link: str) -> str:
-    global YOUR_API_URL
-    
-    if not YOUR_API_URL:
-        await load_api_url()
-        if not YOUR_API_URL:
-            YOUR_API_URL = FALLBACK_API_URL
-    
-    video_id = link.split('v=')[-1].split('&')[0] if 'v=' in link else link
-
-    if not video_id or len(video_id) < 3:
-        return None
-
-    DOWNLOAD_DIR = "downloads"
-    os.makedirs(DOWNLOAD_DIR, exist_ok=True)
-    file_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp3")
-
-    if os.path.exists(file_path):
-        return file_path
-
-    try:
-        async with aiohttp.ClientSession() as session:
-            params = {"url": video_id, "type": "audio"}
-            
-            async with session.get(
-                f"{YOUR_API_URL}/download",
-                params=params,
-                timeout=aiohttp.ClientTimeout(total=60)
-            ) as response:
-                if response.status != 200:
-                    return None
-
-                data = await response.json()
-                download_token = data.get("download_token")
-                
-                if not download_token:
-                    return None
-                
-                stream_url = f"{YOUR_API_URL}/stream/{video_id}?type=audio"
-                
-                async with session.get(
-                    stream_url,
-                    headers={"X-Download-Token": download_token},
-                    timeout=aiohttp.ClientTimeout(total=300)
-                ) as file_response:
-                    if file_response.status != 200:
-                        return None
-                        
-                    with open(file_path, "wb") as f:
-                        async for chunk in file_response.content.iter_chunked(16384):
-                            f.write(chunk)
-                    
-                    return file_path
-
-    except Exception:
-        return None
-
-async def download_video(link: str) -> str:
-    global YOUR_API_URL
-    
-    if not YOUR_API_URL:
-        await load_api_url()
-        if not YOUR_API_URL:
-            YOUR_API_URL = FALLBACK_API_URL
-    
-    video_id = link.split('v=')[-1].split('&')[0] if 'v=' in link else link
-
-    if not video_id or len(video_id) < 3:
-        return None
-
-    DOWNLOAD_DIR = "downloads"
-    os.makedirs(DOWNLOAD_DIR, exist_ok=True)
-    file_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
-
-    if os.path.exists(file_path):
-        return file_path
-
-    try:
-        async with aiohttp.ClientSession() as session:
-            params = {"url": video_id, "type": "video"}
-            
-            async with session.get(
-                f"{YOUR_API_URL}/download",
-                params=params,
-                timeout=aiohttp.ClientTimeout(total=60)
-            ) as response:
-                if response.status != 200:
-                    return None
-
-                data = await response.json()
-                download_token = data.get("download_token")
-                
-                if not download_token:
-                    return None
-                
-                stream_url = f"{YOUR_API_URL}/stream/{video_id}?type=video"
-                
-                async with session.get(
-                    stream_url,
-                    headers={"X-Download-Token": download_token},
-                    timeout=aiohttp.ClientTimeout(total=600)
-                ) as file_response:
-                    if file_response.status != 200:
-                        return None
-                        
-                    with open(file_path, "wb") as f:
-                        async for chunk in file_response.content.iter_chunked(16384):
-                            f.write(chunk)
-                    
-                    return file_path
-
-    except Exception:
-        return None
-
-async def shell_cmd(cmd):
-    proc = await asyncio.create_subprocess_shell(
-        cmd,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-    )
-    out, errorz = await proc.communicate()
-    if errorz:
-        if "unavailable videos are hidden" in (errorz.decode("utf-8")).lower():
-            return out.decode("utf-8")
-        else:
-            return errorz.decode("utf-8")
-    return out.decode("utf-8")
+# ================= CORE =================
 
 class YouTubeAPI:
     def __init__(self):
         self.base = "https://www.youtube.com/watch?v="
         self.regex = r"(?:youtube\.com|youtu\.be)"
-        self.status = "https://www.youtube.com/oembed?url="
-        self.listbase = "https://youtube.com/playlist?list="
-        self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
 
-    async def exists(self, link: str, videoid: Union[bool, str] = None):
+    # ---------- LOCAL CHECK ----------
+    def _find_file(self, vid_id):
+        for ext in ("mp3", "mp4", "m4a", "webm"):
+            path = f"{DOWNLOAD_DIR}/{vid_id}.{ext}"
+            if os.path.exists(path) and os.path.getsize(path) > 2048:
+                return path
+        return None
+
+    # ---------- CACHE FETCH ----------
+    async def get_cached_file(self, vid_id, is_video=False):
+        key = f"{vid_id}_video" if is_video else vid_id
+
+        local = self._find_file(vid_id)
+        if local:
+            return local
+
+        doc = await trackdb.find_one({"vid_id": key})
+        if not doc:
+            return None
+
+        try:
+            msg = await app.get_messages(PLAYLIST_ID, doc["message_id"])
+            media = msg.video or msg.audio or msg.document
+            if not media:
+                await trackdb.delete_one({"vid_id": key})
+                return None
+
+            path = f"{DOWNLOAD_DIR}/{vid_id}.mp4"
+            file = await app.download_media(media.file_id, file_name=path)
+            return file
+        except Exception as e:
+            logger.error(f"Cache fetch failed: {e}")
+            return None
+
+    # ---------- CACHE UPLOAD ----------
+    async def upload_cache(self, vid_id, path, title, is_video):
+        key = f"{vid_id}_video" if is_video else vid_id
+        if await trackdb.find_one({"vid_id": key}):
+            return
+
+        try:
+            if is_video:
+                msg = await app.send_video(
+                    PLAYLIST_ID,
+                    path,
+                    caption=f"🎬 {title}",
+                    supports_streaming=True
+                )
+            else:
+                msg = await app.send_audio(
+                    PLAYLIST_ID,
+                    path,
+                    title=title
+                )
+
+            await trackdb.update_one(
+                {"vid_id": key},
+                {"$set": {"message_id": msg.id}},
+                upsert=True
+            )
+        except Exception as e:
+            logger.error(f"Cache upload error: {e}")
+
+    # ---------- PRIMARY API ----------
+    async def get_api_url(self, vid_id, is_video):
+        try:
+            headers = {"x-api-key": YT_API_KEY}
+            async with aiohttp.ClientSession() as session:
+                async with session.get(
+                    f"{YTPROXY}/info/{vid_id}",
+                    headers=headers,
+                    timeout=10
+                ) as r:
+                    if r.status != 200:
+                        return None
+                    data = await r.json()
+                    return data.get("video_url" if is_video else "audio_url")
+        except:
+            return None
+
+    # ---------- FALLBACK ----------
+    async def fallback_download(self, vid_id, is_video):
+        global YOUR_API_URL
+        if not YOUR_API_URL:
+            await load_api_url()
+
+        ext = "mp4" if is_video else "mp3"
+        path = f"{DOWNLOAD_DIR}/{vid_id}.{ext}"
+
+        async with aiohttp.ClientSession() as session:
+            params = {"url": vid_id, "type": "video" if is_video else "audio"}
+            async with session.get(f"{YOUR_API_URL}/download", params=params) as r:
+                token = (await r.json()).get("download_token")
+                if not token:
+                    return None
+
+            async with session.get(
+                f"{YOUR_API_URL}/stream/{vid_id}?type={'video' if is_video else 'audio'}",
+                headers={"X-Download-Token": token},
+                timeout=600
+            ) as stream:
+                async with aiofiles.open(path, "wb") as f:
+                    async for chunk in stream.content.iter_chunked(16384):
+                        await f.write(chunk)
+        return path
+
+    # ================= MAIN =================
+
+    async def download(self, link, mystic, video=None, videoid=None,
+                       songaudio=None, songvideo=None, format_id=None, title=None):
+
+        vid_id = link if videoid else link.split("v=")[-1].split("&")[0]
+        is_video = bool(video or songvideo)
+
+        # 1️⃣ CACHE
+        cached = await self.get_cached_file(vid_id, is_video)
+        if cached:
+            return cached, True
+
+        # 2️⃣ STREAM API
+        api = await self.get_api_url(vid_id, is_video)
+        if api:
+            asyncio.create_task(
+                self.background_cache(vid_id, link, title or vid_id, is_video)
+            )
+            return api, True
+
+        # 3️⃣ FALLBACK
+        file = await self.fallback_download(vid_id, is_video)
+        if file:
+            await self.upload_cache(vid_id, file, title or vid_id, is_video)
+            return file, True
+
+        return None, False
+
+    async def background_cache(self, vid_id, link, title, is_video):
+        try:
+            dur = await self.duration(link)
+            if time_to_seconds(dur) > LIMIT_SECONDS:
+                return
+            file = await self.fallback_download(vid_id, is_video)
+            if file:
+                await self.upload_cache(vid_id, file, title, is_video)
+        except:
+            pass
+
+    # ================= META =================
+
+    async def duration(self, link, videoid=None):
+        if videoid:
+            link = self.base + link
+        r = VideosSearch(link, limit=1)
+        for x in (await r.next())["result"]:
+            return x["duration"]
+
+    async def title(self, link, videoid=None):
+        if videoid:
+            link = self.base + link
+        r = VideosSearch(link, limit=1)
+        for x in (await r.next())["result"]:
+            return x["title"]
+
+    async def exists(self, link, videoid=None):
         if videoid:
             link = self.base + link
         return bool(re.search(self.regex, link))
 
-    async def url(self, message_1: Message) -> Union[str, None]:
-        messages = [message_1]
-        if message_1.reply_to_message:
-            messages.append(message_1.reply_to_message)
-        for message in messages:
-            if message.entities:
-                for entity in message.entities:
-                    if entity.type == MessageEntityType.URL:
-                        text = message.text or message.caption
-                        return text[entity.offset: entity.offset + entity.length]
-            elif message.caption_entities:
-                for entity in message.caption_entities:
-                    if entity.type == MessageEntityType.TEXT_LINK:
-                        return entity.url
+    async def url(self, message: Message):
+        if message.entities:
+            for e in message.entities:
+                if e.type == MessageEntityType.URL:
+                    return message.text[e.offset:e.offset+e.length]
         return None
-
-    async def details(self, link: str, videoid: Union[bool, str] = None):
-        if videoid:
-            link = self.base + link
-        if "&" in link:
-            link = link.split("&")[0]
-        results = VideosSearch(link, limit=1)
-        for result in (await results.next())["result"]:
-            title = result["title"]
-            duration_min = result["duration"]
-            thumbnail = result["thumbnails"][0]["url"].split("?")[0]
-            vidid = result["id"]
-            duration_sec = int(time_to_seconds(duration_min)) if duration_min else 0
-        return title, duration_min, duration_sec, thumbnail, vidid
-
-    async def title(self, link: str, videoid: Union[bool, str] = None):
-        if videoid:
-            link = self.base + link
-        if "&" in link:
-            link = link.split("&")[0]
-        results = VideosSearch(link, limit=1)
-        for result in (await results.next())["result"]:
-            return result["title"]
-
-    async def duration(self, link: str, videoid: Union[bool, str] = None):
-        if videoid:
-            link = self.base + link
-        if "&" in link:
-            link = link.split("&")[0]
-        results = VideosSearch(link, limit=1)
-        for result in (await results.next())["result"]:
-            return result["duration"]
-
-    async def thumbnail(self, link: str, videoid: Union[bool, str] = None):
-        if videoid:
-            link = self.base + link
-        if "&" in link:
-            link = link.split("&")[0]
-        results = VideosSearch(link, limit=1)
-        for result in (await results.next())["result"]:
-            return result["thumbnails"][0]["url"].split("?")[0]
-
-    async def video(self, link: str, videoid: Union[bool, str] = None):
-        if videoid:
-            link = self.base + link
-        if "&" in link:
-            link = link.split("&")[0]
-        try:
-            downloaded_file = await download_video(link)
-            if downloaded_file:
-                return 1, downloaded_file
-            else:
-                return 0, "Video download failed"
-        except Exception as e:
-            return 0, f"Video download error: {e}"
-
-    async def playlist(self, link, limit, user_id, videoid: Union[bool, str] = None):
-        if videoid:
-            link = self.listbase + link
-        if "&" in link:
-            link = link.split("&")[0]
-        playlist = await shell_cmd(
-            f"yt-dlp -i --get-id --flat-playlist --playlist-end {limit} --skip-download {link}"
-        )
-        try:
-            result = [key for key in playlist.split("\n") if key]
-        except:
-            result = []
-        return result
-
-    async def track(self, link: str, videoid: Union[bool, str] = None):
-        if videoid:
-            link = self.base + link
-        if "&" in link:
-            link = link.split("&")[0]
-        results = VideosSearch(link, limit=1)
-        for result in (await results.next())["result"]:
-            title = result["title"]
-            duration_min = result["duration"]
-            vidid = result["id"]
-            yturl = result["link"]
-            thumbnail = result["thumbnails"][0]["url"].split("?")[0]
-        track_details = {
-            "title": title,
-            "link": yturl,
-            "vidid": vidid,
-            "duration_min": duration_min,
-            "thumb": thumbnail,
-        }
-        return track_details, vidid
-
-    async def formats(self, link: str, videoid: Union[bool, str] = None):
-        if videoid:
-            link = self.base + link
-        if "&" in link:
-            link = link.split("&")[0]
-        ytdl_opts = {"quiet": True}
-        ydl = yt_dlp.YoutubeDL(ytdl_opts)
-        with ydl:
-            formats_available = []
-            r = ydl.extract_info(link, download=False)
-            for format in r["formats"]:
-                try:
-                    if "dash" not in str(format["format"]).lower():
-                        formats_available.append(
-                            {
-                                "format": format["format"],
-                                "filesize": format.get("filesize"),
-                                "format_id": format["format_id"],
-                                "ext": format["ext"],
-                                "format_note": format["format_note"],
-                                "yturl": link,
-                            }
-                        )
-                except:
-                    continue
-        return formats_available, link
-
-    async def slider(self, link: str, query_type: int, videoid: Union[bool, str] = None):
-        if videoid:
-            link = self.base + link
-        if "&" in link:
-            link = link.split("&")[0]
-        a = VideosSearch(link, limit=10)
-        result = (await a.next()).get("result")
-        title = result[query_type]["title"]
-        duration_min = result[query_type]["duration"]
-        vidid = result[query_type]["id"]
-        thumbnail = result[query_type]["thumbnails"][0]["url"].split("?")[0]
-        return title, duration_min, thumbnail, vidid
-
-    async def download(
-        self,
-        link: str,
-        mystic,
-        video: Union[bool, str] = None,
-        videoid: Union[bool, str] = None,
-        songaudio: Union[bool, str] = None,
-        songvideo: Union[bool, str] = None,
-        format_id: Union[bool, str] = None,
-        title: Union[bool, str] = None,
-    ) -> str:
-        if videoid:
-            link = self.base + link
-
-        try:
-            if video:
-                downloaded_file = await download_video(link)
-            else:
-                downloaded_file = await download_song(link)
-            
-            if downloaded_file:
-                return downloaded_file, True
-            else:
-                return None, False
-        except Exception:
-            return None, False
