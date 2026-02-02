@@ -90,38 +90,38 @@ async def shell_cmd(cmd):
 
 async def enhance_audio(filepath):
     """
-    Enhance audio quality:
-    - Deep bass
-    - Clear vocals
-    - Loudness normalization
+    Ultra High Quality Audio Enhancement
+    - Deep cinematic bass
+    - Crystal clear vocals
+    - Stereo widening
+    - Loudness normalization (Spotify-like)
     """
     try:
         enhanced = filepath.replace(".mp3", "_hq.mp3")
+
         cmd = (
             f'ffmpeg -y -i "{filepath}" '
-            f'-af "bass=g=6:f=110:w=0.6,treble=g=3,loudnorm,acompressor" '
-            f'-ab 320k "{enhanced}"'
+            f'-af "'
+            f'equalizer=f=60:width_type=o:width=2:g=8,'      # Deep sub-bass
+            f'equalizer=f=110:width_type=o:width=2:g=6,'     # Bass punch
+            f'equalizer=f=300:width_type=o:width=2:g=2,'     # Warmth
+            f'equalizer=f=3000:width_type=o:width=2:g=3,'    # Vocal clarity
+            f'equalizer=f=8000:width_type=o:width=2:g=4,'    # Air & sparkle
+            f'bass=g=6:f=110:w=0.6,'                          # Bass boost
+            f'treble=g=4,'                                    # Treble clarity
+            f'acompressor=threshold=-12dB:ratio=3:attack=20:release=250,'  # Clean compression
+            f'loudnorm=I=-14:TP=-1.5:LRA=11,'                 # Streaming loudness
+            f'stereotools=mlev=1.1:mwid=1.15'                 # Stereo widen
+            f'" -vn -ac 2 -ar 48000 -ab 320k "{enhanced}"'
         )
+
         await shell_cmd(cmd)
         os.replace(enhanced, filepath)
+
     except Exception as e:
         logger.error(f"Audio enhance failed: {e}")
-        
-class YouTubeAPI:
-    def __init__(self):
-        self.base = "https://www.youtube.com/watch?v="
-        self.regex = r"(?:youtube\.com|youtu\.be)"
-        self.status = "https://www.youtube.com/oembed?url="
-        self.listbase = "https://youtube.com/playlist?list="
-        self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
-        self.dl_stats = {
-            "total_requests": 0,
-            "okflix_downloads": 0,
-            "cookie_downloads": 0,
-            "existing_files": 0
-        }
 
-
+    
     async def exists(self, link: str, videoid: Union[bool, str] = None):
         if videoid:
             link = self.base + link
