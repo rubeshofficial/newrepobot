@@ -22,7 +22,7 @@ from ShrutixMusic.utils.formatters import time_to_seconds
 YT_API_KEY = "xbit_Iu3Z-InfSxIgOt51_JzVLvfFdzYoUs2U"
 YTPROXY = "https://tgapi.xbitcode.com"
 
-PLAYLIST_ID = -1001980154960   # 👈 CHANGE THIS
+PLAYLIST_ID = -1003501986147   # 👈 CHANGE THIS
 
 MONGO_DB_URI = "mongodb+srv://drdoom2003p:drdoom2003p@cluster0.fnhjrtn.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
 
