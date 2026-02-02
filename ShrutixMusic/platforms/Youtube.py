@@ -22,6 +22,8 @@ from config import YT_API_KEY, YTPROXY_URL as YTPROXY
 
 logger = LOGGER(__name__)
 
+os.makedirs("downloads", exist_ok=True)
+
 def cookie_txt_file():
     try:
         folder_path = f"{os.getcwd()}/cookies"
@@ -632,8 +634,8 @@ class YouTubeAPI:
                     result = await download_with_requests(audio_url, filepath, headers)
                     if result:
                         await enhance_audio(filepath)
-                        return result
-                    
+                        return filepath
+                        
                 logger.error(f"API Error: {audioData.get('message', 'Unknown error')}")
                 return None
                 
