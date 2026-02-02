@@ -7,14 +7,13 @@ from typing import Union
 
 import aiohttp
 import aiofiles
-import yt_dlp
 
 from motor.motor_asyncio import AsyncIOMotorClient
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
-from py_yt import VideosSearch, CustomSearch
+from py_yt import VideosSearch
 
-from ShrutixMusic import LOGGER, app
+from ShrutixMusic import LOGGER
 from ShrutixMusic.utils.formatters import time_to_seconds
 
 # ================= CONFIG =================
@@ -22,11 +21,11 @@ from ShrutixMusic.utils.formatters import time_to_seconds
 YT_API_KEY = "xbit_Iu3Z-InfSxIgOt51_JzVLvfFdzYoUs2U"
 YTPROXY = "https://tgapi.xbitcode.com"
 
-PLAYLIST_ID = -1003501986147   # 👈 CHANGE THIS
+PLAYLIST_ID = -1003501986147  # ✅ your channel ID
 
 MONGO_DB_URI = "mongodb+srv://drdoom2003p:drdoom2003p@cluster0.fnhjrtn.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
 
-LIMIT_SECONDS = 900  # 15 min safety
+LIMIT_SECONDS = 900  # 15 min
 
 FALLBACK_API_URL = "https://shrutibots.site"
 YOUR_API_URL = None
@@ -52,21 +51,11 @@ async def load_api_url():
                 "https://pastebin.com/raw/rLsBhAQa",
                 timeout=aiohttp.ClientTimeout(total=10)
             ) as resp:
-                if resp.status == 200:
-                    YOUR_API_URL = (await resp.text()).strip()
-                else:
-                    YOUR_API_URL = FALLBACK_API_URL
+                YOUR_API_URL = (await resp.text()).strip() if resp.status == 200 else FALLBACK_API_URL
     except Exception:
         YOUR_API_URL = FALLBACK_API_URL
 
-try:
-    loop = asyncio.get_event_loop()
-    if loop.is_running():
-        asyncio.create_task(load_api_url())
-    else:
-        loop.run_until_complete(load_api_url())
-except RuntimeError:
-    pass
+asyncio.get_event_loop().create_task(load_api_url())
 
 # ================= CORE =================
 
@@ -85,6 +74,8 @@ class YouTubeAPI:
 
     # ---------- CACHE FETCH ----------
     async def get_cached_file(self, vid_id, is_video=False):
+        from ShrutixMusic import app  # ✅ lazy import
+
         key = f"{vid_id}_video" if is_video else vid_id
 
         local = self._find_file(vid_id)
@@ -103,14 +94,15 @@ class YouTubeAPI:
                 return None
 
             path = f"{DOWNLOAD_DIR}/{vid_id}.mp4"
-            file = await app.download_media(media.file_id, file_name=path)
-            return file
+            return await app.download_media(media.file_id, file_name=path)
         except Exception as e:
             logger.error(f"Cache fetch failed: {e}")
             return None
 
     # ---------- CACHE UPLOAD ----------
     async def upload_cache(self, vid_id, path, title, is_video):
+        from ShrutixMusic import app  # ✅ lazy import
+
         key = f"{vid_id}_video" if is_video else vid_id
         if await trackdb.find_one({"vid_id": key}):
             return
@@ -152,7 +144,7 @@ class YouTubeAPI:
                         return None
                     data = await r.json()
                     return data.get("video_url" if is_video else "audio_url")
-        except:
+        except Exception:
             return None
 
     # ---------- FALLBACK ----------
@@ -167,7 +159,8 @@ class YouTubeAPI:
         async with aiohttp.ClientSession() as session:
             params = {"url": vid_id, "type": "video" if is_video else "audio"}
             async with session.get(f"{YOUR_API_URL}/download", params=params) as r:
-                token = (await r.json()).get("download_token")
+                data = await r.json()
+                token = data.get("download_token")
                 if not token:
                     return None
 
@@ -179,6 +172,7 @@ class YouTubeAPI:
                 async with aiofiles.open(path, "wb") as f:
                     async for chunk in stream.content.iter_chunked(16384):
                         await f.write(chunk)
+
         return path
 
     # ================= MAIN =================
@@ -189,12 +183,10 @@ class YouTubeAPI:
         vid_id = link if videoid else link.split("v=")[-1].split("&")[0]
         is_video = bool(video or songvideo)
 
-        # 1️⃣ CACHE
         cached = await self.get_cached_file(vid_id, is_video)
         if cached:
             return cached, True
 
-        # 2️⃣ STREAM API
         api = await self.get_api_url(vid_id, is_video)
         if api:
             asyncio.create_task(
@@ -202,7 +194,6 @@ class YouTubeAPI:
             )
             return api, True
 
-        # 3️⃣ FALLBACK
         file = await self.fallback_download(vid_id, is_video)
         if file:
             await self.upload_cache(vid_id, file, title or vid_id, is_video)
@@ -218,7 +209,7 @@ class YouTubeAPI:
             file = await self.fallback_download(vid_id, is_video)
             if file:
                 await self.upload_cache(vid_id, file, title, is_video)
-        except:
+        except Exception:
             pass
 
     # ================= META =================
@@ -246,5 +237,5 @@ class YouTubeAPI:
         if message.entities:
             for e in message.entities:
                 if e.type == MessageEntityType.URL:
-                    return message.text[e.offset:e.offset+e.length]
+                    return message.text[e.offset:e.offset + e.length]
         return None
