@@ -150,11 +150,30 @@ async def get_thumb(videoid: str) -> str:
         fill=COLORS["duration"]
     )
 
-    # ---------- PLAY ICON ----------
-    icon_path = "ShrutixMusic/assets/play_icons.png"
-    if os.path.isfile(icon_path):
-        ic = Image.open(icon_path).convert("RGBA").resize((260, 58))
-        canvas.paste(ic, (TEXT_X, ICON_Y), ic)
+    # ---------- PLAY ICON (FIXED + PRO) ----------
+icon_path = "ShrutixMusic/assets/play_icons.png"
+if os.path.isfile(icon_path):
+    ic = Image.open(icon_path).convert("RGBA")
+
+    # Target height (no compression)
+    TARGET_H = 58
+    ratio = ic.width / ic.height
+    new_w = int(TARGET_H * ratio)
+
+    ic = ic.resize((new_w, TARGET_H), Image.LANCZOS)
+
+    # 🔥 Soft shadow (premium look)
+    shadow = Image.new("RGBA", (new_w + 8, TARGET_H + 8), (0, 0, 0, 0))
+    shadow_draw = ImageDraw.Draw(shadow)
+    shadow_draw.rounded_rectangle(
+        (4, 4, new_w + 4, TARGET_H + 4),
+        radius=18,
+        fill=(0, 0, 0, 120)
+    )
+    shadow = shadow.filter(ImageFilter.GaussianBlur(6))
+
+    canvas.alpha_composite(shadow, (TEXT_X - 4, ICON_Y - 2))
+    canvas.alpha_composite(ic, (TEXT_X, ICON_Y))
 
     # ---------- SIGNATURE (YELLOW) ----------
     draw.text(
