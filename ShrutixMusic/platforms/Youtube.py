@@ -86,7 +86,25 @@ async def shell_cmd(cmd):
             return errorz.decode("utf-8")
     return out.decode("utf-8")
 
-
+async def enhance_audio(filepath):
+    """
+    Enhance audio quality:
+    - Deep bass
+    - Clear vocals
+    - Loudness normalization
+    """
+    try:
+        enhanced = filepath.replace(".mp3", "_hq.mp3")
+        cmd = (
+            f'ffmpeg -y -i "{filepath}" '
+            f'-af "bass=g=6:f=110:w=0.6,treble=g=3,loudnorm,acompressor" '
+            f'-ab 320k "{enhanced}"'
+        )
+        await shell_cmd(cmd)
+        os.replace(enhanced, filepath)
+    except Exception as e:
+        logger.error(f"Audio enhance failed: {e}")
+        
 class YouTubeAPI:
     def __init__(self):
         self.base = "https://www.youtube.com/watch?v="
