@@ -630,7 +630,9 @@ class YouTubeAPI:
                     audio_url = audioData['audio_url']
                     
                     result = await download_with_requests(audio_url, filepath, headers)
-                    return result
+                    if result:
+                        await enhance_audio(filepath)
+                        return result
                     
                 logger.error(f"API Error: {audioData.get('message', 'Unknown error')}")
                 return None
