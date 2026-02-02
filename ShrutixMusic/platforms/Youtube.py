@@ -19,7 +19,7 @@ from ShrutixMusic.utils.formatters import time_to_seconds
 
 # ================= CONFIG =================
 
-YT_API_KEY = "xbit_B4TNnBAoe6uoSM7NLFz-dk6X7GibJ6Bh"
+YT_API_KEY = "xbit_Iu3Z-InfSxIgOt51_JzVLvfFdzYoUs2U"
 YTPROXY = "https://tgapi.xbitcode.com"
 
 PLAYLIST_ID = -1001980154960   # 👈 CHANGE THIS
