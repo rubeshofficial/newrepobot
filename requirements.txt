@@ -15,7 +15,7 @@ psutil
 pykeyboard
 pyrofork
 pyrogram>=2.0.0
-pytgcalls==0.9.7
+pytgcalls==0.0.24
 tgcrypto
 python-dotenv
 pyyaml
