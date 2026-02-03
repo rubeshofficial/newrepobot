@@ -579,7 +579,7 @@ class YouTubeAPI:
         async def enhance_audio(input_file):
             output_file = input_file.replace(".raw", ".m4a")
             cmd = (
-                f'ffmpeg -y -i "{input_file}" '
+                f'ffmpeg -threads 1 -y -i "{input_file}" '
                 f'-map 0:a -vn '
                 f'-c:a aac -b:a 192k -ar 48000 '
                 f'-af
@@ -587,8 +587,12 @@ class YouTubeAPI:
                 f'"{output_file}"'
             )
             await shell_cmd(cmd)
+            await asyncio.sleep(0)
             if os.path.exists(output_file):
-                os.remove(input_file)
+                try:
+                   os.remove(input_file)
+                except:
+                    pass
                 return output_file
 
         return input_file
