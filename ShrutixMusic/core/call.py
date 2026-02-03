@@ -328,8 +328,8 @@ class Call(PyTgCalls):
             users = len(await assistant.get_participants(chat_id))
             if users == 1:
                 autoend[chat_id] = datetime.now() + timedelta(minutes=1)
-
-        async def change_stream(self, client, chat_id):
+                
+async def change_stream(self, client, chat_id):
     check = db.get(chat_id)
 
     # 🔒 SAFETY: queue missing or empty
@@ -353,6 +353,10 @@ class Call(PyTgCalls):
             await _clear_(chat_id)
             return await client.leave_group_call(chat_id)
 
+    except Exception:
+        await _clear_(chat_id)
+        return await client.leave_group_call(chat_id)
+        
     except Exception:
         await _clear_(chat_id)
         return await client.leave_group_call(chat_id)
