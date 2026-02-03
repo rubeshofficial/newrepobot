@@ -366,6 +366,11 @@ class Call(PyTgCalls):
                 db[chat_id][0]["speed_path"] = None
                 db[chat_id][0]["speed"] = 1.0
             video = True if str(streamtype) == "video" else False
+            if not queued:
+                return await nand.send_message(
+                    original_chat_id
+                    text=_["call_6"],
+                )
             if "live_" in queued:
                 n, link = await YouTube.video(videoid, True)
                 if n == 0:
