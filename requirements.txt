@@ -1,6 +1,5 @@
 aiofiles
 aiohttp>=3.8.5
-asyncio
 urllib3>=2.0.0
 beautifulsoup4
 dnspython
@@ -12,11 +11,10 @@ httpx[http2]
 motor
 pillow
 psutil
+git+https://github.com/pytgcalls/pytgcalls.git
 pykeyboard
 pyrofork
 pyrogram>=2.0.0
-pytgcalls==0.0.24
-tgcrypto
 python-dotenv
 pyyaml
 requests>=2.31.0
