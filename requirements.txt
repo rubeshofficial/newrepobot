@@ -10,12 +10,14 @@ httpx[http2]
 motor
 pillow
 psutil
-ntgcalls>=2.0.7,<3.0.0
+
+# 🔥 pytgcalls v3 only
 pytgcalls==3.0.0.dev24
+
 pykeyboard
 pyrofork
 pyrogram==2.0.106
-python-dotenv
+python-dotenv==1.0.1
 pyyaml
 requests==2.31.0
 speedtest-cli
@@ -27,4 +29,3 @@ youtube-search
 youtube-search-python>=1.6.6
 py-yt-search
 ffmpeg-python==0.2.0
-python-dotenv==1.0.1
