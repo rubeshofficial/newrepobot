@@ -330,167 +330,167 @@ class Call(PyTgCalls):
                 autoend[chat_id] = datetime.now() + timedelta(minutes=1)
 
         async def change_stream(self, client, chat_id):
-        check = db.get(chat_id)
+    check = db.get(chat_id)
 
-        # 🔒 SAFETY: queue missing or empty
-        if not check or not isinstance(check, list):
-            await _clear_(chat_id)
-            return await client.leave_group_call(chat_id)
+    # 🔒 SAFETY: queue missing or empty
+    if not check or not isinstance(check, list):
+        await _clear_(chat_id)
+        return await client.leave_group_call(chat_id)
 
-        popped = None
-        loop = await get_loop(chat_id)
+    popped = None
+    loop = await get_loop(chat_id)
 
-        try:
-            if loop == 0:
-                popped = check.pop(0)
-            else:
-                loop -= 1
-                await set_loop(chat_id, loop)
-
-            await auto_clean(popped)
-
-            if not check:
-                await _clear_(chat_id)
-                return await client.leave_group_call(chat_id)
-
-        except Exception:
-            await _clear_(chat_id)
-            return await client.leave_group_call(chat_id)
-
-        # ✅ SAFE ACCESS
-        data = check[0]
-        queued = data.get("file")
-
-        # 🔒 SAFETY: queued must be string
-        if not queued or not isinstance(queued, str):
-            await _clear_(chat_id)
-            return await client.leave_group_call(chat_id)
-
-        language = await get_lang(chat_id)
-        _ = get_string(language)
-
-        title = data.get("title", "Unknown").title()
-        user = data.get("by", "Unknown")
-        original_chat_id = data.get("chat_id")
-        streamtype = data.get("streamtype")
-        videoid = data.get("vidid")
-
-        db[chat_id][0]["played"] = 0
-
-        exis = data.get("old_dur")
-        if exis:
-            db[chat_id][0]["dur"] = exis
-            db[chat_id][0]["seconds"] = data.get("old_second")
-            db[chat_id][0]["speed_path"] = None
-            db[chat_id][0]["speed"] = 1.0
-
-        video = str(streamtype) == "video"
-
-        # 🔊 BETTER AUDIO QUALITY
-        audio_quality = HighQualityAudio(
-            bitrate=320000,
-            buffer=1024 * 1024,
-        )
-
-        # ================= LIVE STREAM =================
-        if queued.startswith("live_"):
-            n, link = await YouTube.video(videoid, True)
-            if n == 0:
-                return await nand.send_message(original_chat_id, _["call_6"])
-
-            stream = (
-                AudioVideoPiped(
-                    link,
-                    audio_parameters=audio_quality,
-                    video_parameters=MediumQualityVideo(),
-                )
-                if video
-                else AudioPiped(link, audio_parameters=audio_quality)
-            )
-
-        # ================= YOUTUBE DOWNLOAD =================
-        elif queued.startswith("vid_"):
-            mystic = await nand.send_message(original_chat_id, _["call_7"])
-            try:
-                file_path, _ = await YouTube.download(
-                    videoid, mystic, videoid=True, video=video
-                )
-            except Exception:
-                return await mystic.edit_text(_["call_6"])
-
-            stream = (
-                AudioVideoPiped(
-                    file_path,
-                    audio_parameters=audio_quality,
-                    video_parameters=MediumQualityVideo(),
-                )
-                if video
-                else AudioPiped(file_path, audio_parameters=audio_quality)
-            )
-            await mystic.delete()
-
-        # ================= DIRECT INDEX =================
-        elif queued.startswith("index_"):
-            stream = (
-                AudioVideoPiped(
-                    videoid,
-                    audio_parameters=audio_quality,
-                    video_parameters=MediumQualityVideo(),
-                )
-                if video
-                else AudioPiped(videoid, audio_parameters=audio_quality)
-            )
-
-        # ================= NORMAL FILE =================
+    try:
+        if loop == 0:
+            popped = check.pop(0)
         else:
-            stream = (
-                AudioVideoPiped(
-                    queued,
-                    audio_parameters=audio_quality,
-                    video_parameters=MediumQualityVideo(),
-                )
-                if video
-                else AudioPiped(queued, audio_parameters=audio_quality)
-            )
+            loop -= 1
+            await set_loop(chat_id, loop)
 
-        # 🔁 CHANGE STREAM
-        try:
-            await client.change_stream(chat_id, stream)
-        except Exception:
+        await auto_clean(popped)
+
+        if not check:
+            await _clear_(chat_id)
+            return await client.leave_group_call(chat_id)
+
+    except Exception:
+        await _clear_(chat_id)
+        return await client.leave_group_call(chat_id)
+
+    # ✅ SAFE ACCESS
+    data = check[0]
+    queued = data.get("file")
+
+    # 🔒 SAFETY: queued must be string
+    if not queued or not isinstance(queued, str):
+        await _clear_(chat_id)
+        return await client.leave_group_call(chat_id)
+
+    language = await get_lang(chat_id)
+    _ = get_string(language)
+
+    title = data.get("title", "Unknown").title()
+    user = data.get("by", "Unknown")
+    original_chat_id = data.get("chat_id")
+    streamtype = data.get("streamtype")
+    videoid = data.get("vidid")
+
+    db[chat_id][0]["played"] = 0
+
+    exis = data.get("old_dur")
+    if exis:
+        db[chat_id][0]["dur"] = exis
+        db[chat_id][0]["seconds"] = data.get("old_second")
+        db[chat_id][0]["speed_path"] = None
+        db[chat_id][0]["speed"] = 1.0
+
+    video = str(streamtype) == "video"
+
+    # 🔊 BETTER AUDIO QUALITY
+    audio_quality = HighQualityAudio(
+        bitrate=320000,
+        buffer=1024 * 1024,
+    )
+
+    # ================= LIVE STREAM =================
+    if queued.startswith("live_"):
+        n, link = await YouTube.video(videoid, True)
+        if n == 0:
             return await nand.send_message(original_chat_id, _["call_6"])
 
-        # 📸 UI MESSAGE
-        button = stream_markup(_, chat_id)
-
-        if videoid in ["telegram", "soundcloud"]:
-            img = (
-                config.TELEGRAM_AUDIO_URL
-                if videoid == "telegram" and not video
-                else config.TELEGRAM_VIDEO_URL
-                if videoid == "telegram"
-                else config.SOUNCLOUD_IMG_URL
+        stream = (
+            AudioVideoPiped(
+                link,
+                audio_parameters=audio_quality,
+                video_parameters=MediumQualityVideo(),
             )
-            caption = _["stream_1"].format(
-                config.SUPPORT_CHAT, title[:23], data["dur"], user
-            )
-        else:
-            img = await get_thumb(videoid)
-            caption = _["stream_1"].format(
-                f"https://t.me/{nand.username}?start=info_{videoid}",
-                title[:23],
-                data["dur"],
-                user,
-            )
-
-        run = await nand.send_photo(
-            chat_id=original_chat_id,
-            photo=img,
-            caption=caption,
-            reply_markup=InlineKeyboardMarkup(button),
+            if video
+            else AudioPiped(link, audio_parameters=audio_quality)
         )
 
-        db[chat_id][0]["mystic"] = run
-        db[chat_id][0]["markup"] = "stream"
+    # ================= YOUTUBE DOWNLOAD =================
+    elif queued.startswith("vid_"):
+        mystic = await nand.send_message(original_chat_id, _["call_7"])
+        try:
+            file_path, _ = await YouTube.download(
+                videoid, mystic, videoid=True, video=video
+            )
+        except Exception:
+            return await mystic.edit_text(_["call_6"])
+
+        stream = (
+            AudioVideoPiped(
+                file_path,
+                audio_parameters=audio_quality,
+                video_parameters=MediumQualityVideo(),
+            )
+            if video
+            else AudioPiped(file_path, audio_parameters=audio_quality)
+        )
+        await mystic.delete()
+
+    # ================= DIRECT INDEX =================
+    elif queued.startswith("index_"):
+        stream = (
+            AudioVideoPiped(
+                videoid,
+                audio_parameters=audio_quality,
+                video_parameters=MediumQualityVideo(),
+            )
+            if video
+            else AudioPiped(videoid, audio_parameters=audio_quality)
+        )
+
+    # ================= NORMAL FILE =================
+    else:
+        stream = (
+            AudioVideoPiped(
+                queued,
+                audio_parameters=audio_quality,
+                video_parameters=MediumQualityVideo(),
+            )
+            if video
+            else AudioPiped(queued, audio_parameters=audio_quality)
+        )
+
+    # 🔁 CHANGE STREAM
+    try:
+        await client.change_stream(chat_id, stream)
+    except Exception:
+        return await nand.send_message(original_chat_id, _["call_6"])
+
+    # 📸 UI MESSAGE
+    button = stream_markup(_, chat_id)
+
+    if videoid in ["telegram", "soundcloud"]:
+        img = (
+            config.TELEGRAM_AUDIO_URL
+            if videoid == "telegram" and not video
+            else config.TELEGRAM_VIDEO_URL
+            if videoid == "telegram"
+            else config.SOUNCLOUD_IMG_URL
+        )
+        caption = _["stream_1"].format(
+            config.SUPPORT_CHAT, title[:23], data["dur"], user
+        )
+    else:
+        img = await get_thumb(videoid)
+        caption = _["stream_1"].format(
+            f"https://t.me/{nand.username}?start=info_{videoid}",
+            title[:23],
+            data["dur"],
+            user,
+        )
+
+    run = await nand.send_photo(
+        chat_id=original_chat_id,
+        photo=img,
+        caption=caption,
+        reply_markup=InlineKeyboardMarkup(button),
+    )
+
+    db[chat_id][0]["mystic"] = run
+    db[chat_id][0]["markup"] = "stream"
 
 
     async def ping(self):
