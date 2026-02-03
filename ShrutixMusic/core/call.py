@@ -14,7 +14,10 @@ from pytgcalls.exceptions import (
 from pytgcalls.types import Update
 from pytgcalls.types.input_stream import AudioPiped, AudioVideoPiped
 from pytgcalls.types.input_stream.quality import HighQualityAudio, MediumQualityVideo
-from pytgcalls.types.stream import StreamAudioEnded
+from pytgcalls.types import Update
+from pytgcalls.types.stream import StreamEnded
+from pytgcalls import filters
+
 
 import config
 from ShrutixMusic import LOGGER, YouTube, nand
