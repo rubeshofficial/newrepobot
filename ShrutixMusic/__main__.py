@@ -12,6 +12,55 @@ from ShrutixMusic.plugins import ALL_MODULES
 from ShrutixMusic.utils.database import get_banned_users, get_gbanned
 from config import BANNED_USERS
 
+# ========== FIX FOR py-tgcalls 0.9.7 ==========
+# Import py_tgcalls to patch it
+try:
+    import py_tgcalls
+    
+    # Store the original start method
+    original_start = py_tgcalls.PyTgCalls.start
+    
+    async def patched_start(self):
+        # Add the missing _is_running attribute
+        if not hasattr(self, '_is_running'):
+            self._is_running = False
+        
+        # Only start if not already running
+        if not self._is_running:
+            self._is_running = True
+            # Call the original start method
+            return await original_start(self)
+        return self
+    
+    # Apply the patch
+    py_tgcalls.PyTgCalls.start = patched_start
+    
+except ImportError:
+    # If py_tgcalls is not found, try pytgcalls
+    try:
+        import pytgcalls
+        
+        # Store the original start method
+        original_start = pytgcalls.PyTgCalls.start
+        
+        async def patched_start(self):
+            # Add the missing _is_running attribute
+            if not hasattr(self, '_is_running'):
+                self._is_running = False
+            
+            # Only start if not already running
+            if not self._is_running:
+                self._is_running = True
+                # Call the original start method
+                return await original_start(self)
+            return self
+        
+        # Apply the patch
+        pytgcalls.PyTgCalls.start = patched_start
+        
+    except ImportError:
+        LOGGER(__name__).warning("Could not import py_tgcalls or pytgcalls for patching")
+# ========== END FIX ==========
 
 async def init():
     if (
