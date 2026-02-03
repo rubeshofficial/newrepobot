@@ -12,7 +12,7 @@ httpx[http2]
 motor
 pillow
 psutil
-py-tgcalls==0.9.7
+ntgcalls
 pykeyboard
 pyrofork
 pyrogram>=2.0.0
