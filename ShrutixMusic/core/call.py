@@ -6,9 +6,7 @@ from typing import Union
 from pyrogram import Client
 from pyrogram.types import InlineKeyboardMarkup
 from pytgcalls import PyTgCalls
-from pytgcalls.exceptions import (
-    GroupCallNotFound,
-)
+from pytgcalls.exceptions import GroupCallNotFound
 from ntgcalls import TelegramServerError
 from pytgcalls.types import Update, StreamEnded
 from pytgcalls import filters as fl
@@ -41,6 +39,12 @@ from ShrutixMusic.platforms.Youtube import cookie_txt_file
 autoend = {}
 counter = {}
 
+try:
+    from pytgcalls.exceptions import GroupCallNotFound as NoActiveGroupCall
+except ImportError:
+    class NoActiveGroupCall(Exception):
+        pass
+        
 
 async def _clear_(chat_id):
     db[chat_id] = []
