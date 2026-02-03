@@ -11,7 +11,7 @@ httpx[http2]
 motor
 pillow
 psutil
-pytgcalls==23.0.0  # ✅ This is correct
+py-tgcalls==0.9.9  # ✅ This is correct
 pykeyboard
 pyrofork
 pyrogram>=2.0.106  # ✅ Updated to specific version
