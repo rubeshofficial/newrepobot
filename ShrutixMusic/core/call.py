@@ -38,6 +38,19 @@ from ShrutixMusic.utils.stream.autoclear import auto_clean
 from ShrutixMusic.utils.thumbnails import get_thumb
 from strings import get_string
 
+# ========== FIXED PyTgCalls CLASS ==========
+class FixedPyTgCalls(PyTgCalls):
+    def __init__(self, client):
+        super().__init__(client)
+        self._is_running = False  # Add the missing attribute
+    
+    async def start(self):
+        if not self._is_running:
+            self._is_running = True
+            await super().start()
+        return self
+# ========== END FIX ==========
+
 autoend = {}
 counter = {}
 
