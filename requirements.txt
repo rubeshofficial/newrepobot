@@ -11,7 +11,7 @@ httpx[http2]
 motor
 pillow
 psutil
-git+https://github.com/pytgcalls/pytgcalls.git
+py-tgcalls==0.9.7
 pykeyboard
 pyrofork
 pyrogram>=2.0.0
