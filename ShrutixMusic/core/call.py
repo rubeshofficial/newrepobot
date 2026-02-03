@@ -350,7 +350,7 @@ class Call(PyTgCalls):
             except:
                 return
         else:
-            queued = check[0]["file"]
+            queued = check[0].get("file") or ""   # ✅ FIXED LINE
             language = await get_lang(chat_id)
             _ = get_string(language)
             title = (check[0]["title"]).title()
@@ -366,13 +366,11 @@ class Call(PyTgCalls):
                 db[chat_id][0]["speed_path"] = None
                 db[chat_id][0]["speed"] = 1.0
             video = True if str(streamtype) == "video" else False
+
             if "live_" in queued:
                 n, link = await YouTube.video(videoid, True)
                 if n == 0:
-                    return await nand.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
+                    return await nand.send_message(original_chat_id, text=_["call_6"])
                 if video:
                     stream = AudioVideoPiped(
                         link,
@@ -380,17 +378,11 @@ class Call(PyTgCalls):
                         video_parameters=MediumQualityVideo(),
                     )
                 else:
-                    stream = AudioPiped(
-                        link,
-                        audio_parameters=HighQualityAudio(),
-                    )
+                    stream = AudioPiped(link, audio_parameters=HighQualityAudio())
                 try:
                     await client.change_stream(chat_id, stream)
                 except Exception:
-                    return await nand.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
+                    return await nand.send_message(original_chat_id, text=_["call_6"])
                 img = await get_thumb(videoid)
                 button = stream_markup(_, chat_id)
                 run = await nand.send_photo(
@@ -406,6 +398,7 @@ class Call(PyTgCalls):
                 )
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "tg"
+
             elif "vid_" in queued:
                 mystic = await nand.send_message(original_chat_id, _["call_7"])
                 try:
@@ -416,9 +409,7 @@ class Call(PyTgCalls):
                         video=True if str(streamtype) == "video" else False,
                     )
                 except:
-                    return await mystic.edit_text(
-                        _["call_6"], disable_web_page_preview=True
-                    )
+                    return await mystic.edit_text(_["call_6"], disable_web_page_preview=True)
                 if video:
                     stream = AudioVideoPiped(
                         file_path,
@@ -426,17 +417,11 @@ class Call(PyTgCalls):
                         video_parameters=MediumQualityVideo(),
                     )
                 else:
-                    stream = AudioPiped(
-                        file_path,
-                        audio_parameters=HighQualityAudio(),
-                    )
+                    stream = AudioPiped(file_path, audio_parameters=HighQualityAudio())
                 try:
                     await client.change_stream(chat_id, stream)
                 except:
-                    return await nand.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
+                    return await nand.send_message(original_chat_id, text=_["call_6"])
                 img = await get_thumb(videoid)
                 button = stream_markup(_, chat_id)
                 await mystic.delete()
@@ -453,6 +438,7 @@ class Call(PyTgCalls):
                 )
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "stream"
+
             elif "index_" in queued:
                 stream = (
                     AudioVideoPiped(
@@ -466,10 +452,7 @@ class Call(PyTgCalls):
                 try:
                     await client.change_stream(chat_id, stream)
                 except:
-                    return await nand.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
+                    return await nand.send_message(original_chat_id, text=_["call_6"])
                 button = stream_markup(_, chat_id)
                 run = await nand.send_photo(
                     chat_id=original_chat_id,
@@ -479,6 +462,7 @@ class Call(PyTgCalls):
                 )
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "tg"
+
             else:
                 if video:
                     stream = AudioVideoPiped(
@@ -487,17 +471,11 @@ class Call(PyTgCalls):
                         video_parameters=MediumQualityVideo(),
                     )
                 else:
-                    stream = AudioPiped(
-                        queued,
-                        audio_parameters=HighQualityAudio(),
-                    )
+                    stream = AudioPiped(queued, audio_parameters=HighQualityAudio())
                 try:
                     await client.change_stream(chat_id, stream)
                 except:
-                    return await nand.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
+                    return await nand.send_message(original_chat_id, text=_["call_6"])
                 if videoid == "telegram":
                     button = stream_markup(_, chat_id)
                     run = await nand.send_photo(
@@ -540,6 +518,7 @@ class Call(PyTgCalls):
                     )
                     db[chat_id][0]["mystic"] = run
                     db[chat_id][0]["markup"] = "stream"
+
 
     async def ping(self):
         pings = []
