@@ -18,7 +18,7 @@ MONGO_DB_URI = getenv("MONGO_DB_URI")
 
 # Vars For API End Pont.
 YTPROXY_URL = 'https://tgapi.xbitcode.com' ## xBit Music Endpoint.
-YT_API_KEY = 'xbit_Iu3Z-InfSxIgOt51_JzVLvfFdzYoUs2U'  ## Your API key like: xbit_10000000xx0233 Get from  https://t.me/tgmusic_apibot
+YT_API_KEY = 'xbit_SluPnMW0Kt8LM_LLxbfi-GERkUew9_Kt'  ## Your API key like: xbit_10000000xx0233 Get from  https://t.me/tgmusic_apibot
 
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 600))
 
@@ -26,25 +26,25 @@ DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 600))
 LOGGER_ID = int(getenv("LOGGER_ID"))
 
 # Get this value from @FallenxBot on Telegram by /id
-OWNER_ID = int(getenv("OWNER_ID", 8322325960))
+OWNER_ID = int(getenv("OWNER_ID", 7049074888))
 
 ## Fill these variables if you're deploying on heroku.
 # Your heroku app name
-HEROKU_APP_NAME = getenv("qelimusicbot288")
+HEROKU_APP_NAME = getenv("zyllaMusicBot288")
 # Get it from http://dashboard.heroku.com/account
 HEROKU_API_KEY = getenv("HRKU-AAl-Ch6PVVS8DATMewVQ7jAfCHYU7oRmyHoKu8wTlA_w_____w6JBJhBBZOL")
 
 UPSTREAM_REPO = getenv(
     "UPSTREAM_REPO",
-    "https://github.com/demonlord2002/Qelimusicbot",
+    "https://github.com/cookies2002/Zyllamusicbot",
 )
 UPSTREAM_BRANCH = getenv("UPSTREAM_BRANCH", "main")
 GIT_TOKEN = getenv(
-    "GIT_TOKEN", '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'
+    "GIT_TOKEN", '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'
 )  # Fill this variable if your upstream repository is private
 
-SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/Qulichannel")
-SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/TamilChat_Rajaangam")
+SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/DhiyaBots")
+SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/Dhiya_Support")
 
 # Set this to True if you want the assistant to automatically leave chats after an interval
 AUTO_LEAVING_ASSISTANT = bool(getenv("AUTO_LEAVING_ASSISTANT", False))
