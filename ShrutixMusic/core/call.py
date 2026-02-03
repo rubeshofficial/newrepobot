@@ -5,18 +5,18 @@ from typing import Union
 
 from pyrogram import Client
 from pyrogram.types import InlineKeyboardMarkup
-from pytgcalls import PyTgCalls
+from pytgcalls import PyTgCalls, StreamType
 from pytgcalls.exceptions import (
+    AlreadyJoinedError,
     NoActiveGroupCall,
+    TelegramServerError,
 )
-from pytgcalls.exceptions import TelegramServerError
 from pytgcalls.types import Update
-from pytgcalls import filters as fl
-from pytgcalls.types import AudioQuality, VideoQuality
-from pytgcalls.types import MediaStream,ChatUpdate
+from pytgcalls.types.input_stream import AudioPiped, AudioVideoPiped
+from pytgcalls.types.input_stream.quality import HighQualityAudio, MediumQualityVideo
+from pytgcalls.types.stream import StreamAudioEnded
 
 import config
-from config import autoclean
 from ShrutixMusic import LOGGER, YouTube, nand
 from ShrutixMusic.misc import db
 from ShrutixMusic.utils.database import (
@@ -34,9 +34,9 @@ from ShrutixMusic.utils.database import (
 from ShrutixMusic.utils.exceptions import AssistantErr
 from ShrutixMusic.utils.formatters import check_duration, seconds_to_min, speed_converter
 from ShrutixMusic.utils.inline.play import stream_markup
+from ShrutixMusic.utils.stream.autoclear import auto_clean
 from ShrutixMusic.utils.thumbnails import get_thumb
 from strings import get_string
-from ShrutixMusic.platforms.Youtube import cookie_txt_file
 
 autoend = {}
 counter = {}
@@ -624,7 +624,7 @@ class Call(PyTgCalls):
         @self.three.on_update(fl.stream_end())
         @self.four.on_update(fl.stream_end())
         @self.five.on_update(fl.stream_end())
-        async def stream_end_handler1(client:PyTgCalls, update: Update):
+        async def stream_end_handler1(client:PyTgCalls, update: StreamEnded):
             await self.change_stream(client, update.chat_id)
 
 
