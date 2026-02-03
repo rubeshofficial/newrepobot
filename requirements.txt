@@ -10,8 +10,8 @@ httpx[http2]
 motor
 pillow
 psutil
-ntgcalls==1.2.3
-git+https://github.com/pytgcalls/pytgcalls.git
+ntgcalls>=2.0.7,<3.0.0
+pytgcalls==3.0.0.dev24
 pykeyboard
 pyrofork
 pyrogram==2.0.106
