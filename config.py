@@ -30,7 +30,7 @@ OWNER_ID = int(getenv("OWNER_ID", 7049074888))
 
 ## Fill these variables if you're deploying on heroku.
 # Your heroku app name
-HEROKU_APP_NAME = getenv("zyllaMusicbot288")
+HEROKU_APP_NAME = getenv("zyllamusicbot288")
 # Get it from http://dashboard.heroku.com/account
 HEROKU_API_KEY = getenv("HRKU-AAkhur6G2Bjtjf_3Eq0gEQvNWNov0QQkK0LHl3Dy6EcQ_____wDd29h031oo")
 
