@@ -1,6 +1,5 @@
 aiofiles
 aiohttp>=3.8.5
-asyncio
 urllib3>=2.0.0
 beautifulsoup4
 dnspython
@@ -12,10 +11,10 @@ httpx[http2]
 motor
 pillow
 psutil
-pytgcalls==23.0.0
+pytgcalls==23.0.0  # ✅ This is correct
 pykeyboard
 pyrofork
-pyrogram>=2.0.0
+pyrogram>=2.0.106  # ✅ Updated to specific version
 python-dotenv
 pyyaml
 requests>=2.31.0
@@ -27,4 +26,3 @@ yt-dlp>=2026.01.01
 youtube-search
 youtube-search-python>=1.6.6
 py-yt-search
-ffmpeg-python
