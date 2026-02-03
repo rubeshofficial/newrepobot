@@ -577,70 +577,83 @@ class YouTubeAPI:
                 return None
 
         async def enhance_audio(input_file):
-            output_file = input_file.replace(".raw", ".m4a")
-            cmd = (
-                f'ffmpeg -threads 1 -y -i "{input_file}" '
-                f'-map 0:a -vn '
-                f'-c:a aac -b:a 192k -ar 48000 '
-                f'-af
-                "loudnorm=I=-14:LRA=11:TP=-1.5" '
-                f'"{output_file}"'
-            )
-            await shell_cmd(cmd)
-            await asyncio.sleep(0)
-            if os.path.exists(output_file):
-                try:
-                   os.remove(input_file)
-                except:
-                    pass
-                return output_file
+    output_file = input_file.replace(".raw", ".opus")
 
-        return input_file
+    cmd = (
+        f'ffmpeg -threads 1 -y -i "{input_file}" '
+        f'-map 0:a -vn '
+        f'-ac 2 -ar 48000 '
+        f'-c:a libopus -b:a 192k '
+        f'-application audio '
+        f'-af "loudnorm=I=-16:LRA=11:TP=-1.5" '
+        f'"{output_file}"'
+    )
 
-      async def song_audio_dl():
-            try:
-                if not YT_API_KEY:
-                    logger.error("API KEY not set in config")
-                    return None
-                if not YTPROXY:
-                    logger.error("API Endpoint not set in config")
-                    return None
-                
-                headers = {
-                    "x-api-key": f"{YT_API_KEY}",
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-                }
-                
-                filepath = f"downloads/{title}.raw"
-                
-                if os.path.exists(filepath):
-                    return filepath
-                
-                session = create_session()
-                getAudio = session.get(f"{YTPROXY}/info/{vid_id}", headers=headers, timeout=60)
-                
-                try:
-                    audioData = getAudio.json()
-                except Exception as e:
-                    logger.error(f"Invalid response from API: {str(e)}")
-                    return None
-                finally:
-                    session.close()
-                
-                status = audioData.get('status')
-                if status == 'success':
-                    audio_url = audioData['audio_url']
-                    raw = await download_with_requests(audio_url, filepath, headers)
-                    if raw:
-                       return await enhance_audio(raw)
-                    
-                logger.error(f"API Error: {audioData.get('message', 'Unknown error')}")
-                return None
-                
-            except Exception as e:
-                logger.error(f"Error in song audio download: {str(e)}")
-                return None
+    await shell_cmd(cmd)
+    await asyncio.sleep(0)
 
+    if os.path.exists(output_file):
+        try:
+            os.remove(input_file)
+        except:
+            pass
+        return output_file
+
+    return None
+
+         async def song_audio_dl():
+    try:
+        if not YT_API_KEY:
+            logger.error("API KEY not set in config")
+            return None
+        if not YTPROXY:
+            logger.error("API Endpoint not set in config")
+            return None
+
+        headers = {
+            "x-api-key": f"{YT_API_KEY}",
+            "User-Agent": "Mozilla/5.0"
+        }
+
+        raw_path = f"downloads/{vid_id}.raw"
+
+        if os.path.exists(raw_path):
+            return await enhance_audio(raw_path)
+
+        session = create_session()
+        getAudio = session.get(
+            f"{YTPROXY}/info/{vid_id}",
+            headers=headers,
+            timeout=60
+        )
+
+        try:
+            audioData = getAudio.json()
+        except Exception as e:
+            logger.error(f"Invalid API response: {e}")
+            return None
+        finally:
+            session.close()
+
+        if audioData.get("status") != "success":
+            logger.error(audioData.get("message", "Unknown API error"))
+            return None
+
+        audio_url = audioData.get("audio_url")
+        if not audio_url:
+            logger.error("audio_url missing from API")
+            return None
+
+        raw = await download_with_requests(audio_url, raw_path, headers)
+        if not raw:
+            return None
+
+        return await enhance_audio(raw)
+
+    except Exception as e:
+        logger.error(f"song_audio_dl failed: {e}")
+        return None
+        
         if songvideo:
             fpath = await song_video_dl()
             return fpath
