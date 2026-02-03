@@ -576,7 +576,24 @@ class YouTubeAPI:
                 logger.error(f"Error in song video download: {str(e)}")
                 return None
 
-        async def song_audio_dl():
+        async def enhance_audio(input_file):
+            output_file = input_file.replace(".raw", ".m4a")
+            cmd = (
+                f'ffmpeg -y -i "{input_file}" '
+                f'-map 0:a -vn '
+                f'-c:a aac -b:a 192k -ar 48000 '
+                f'-af
+                "loudnorm=I=-14:LRA=11:TP=-1.5" '
+                f'"{output_file}"'
+            )
+            await shell_cmd(cmd)
+            if os.path.exists(output_file):
+                os.remove(input_file)
+                return output_file
+
+        return input_file
+
+      async def song_audio_dl():
             try:
                 if not YT_API_KEY:
                     logger.error("API KEY not set in config")
@@ -590,7 +607,7 @@ class YouTubeAPI:
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
                 }
                 
-                filepath = f"downloads/{title}.mp3"
+                filepath = f"downloads/{title}.raw"
                 
                 if os.path.exists(filepath):
                     return filepath
@@ -609,9 +626,9 @@ class YouTubeAPI:
                 status = audioData.get('status')
                 if status == 'success':
                     audio_url = audioData['audio_url']
-                    
-                    result = await download_with_requests(audio_url, filepath, headers)
-                    return result
+                    raw = await download_with_requests(audio_url, filepath, headers)
+                    if raw:
+                       return await enhance_audio(raw)
                     
                 logger.error(f"API Error: {audioData.get('message', 'Unknown error')}")
                 return None
