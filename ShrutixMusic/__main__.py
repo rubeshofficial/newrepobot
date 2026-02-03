@@ -2,13 +2,7 @@ import asyncio
 import importlib
 
 from pyrogram import idle
-
-try:
-    from pytgcalls.exceptions import GroupCallNotFound as NoActiveGroupCall
-except ImportError:
-    class NoActiveGroupCall(Exception):
-        pass
-
+from pytgcalls.exceptions import NoActiveGroupCall
 
 import config
 from ShrutixMusic import LOGGER, nand, userbot
