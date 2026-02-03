@@ -624,7 +624,7 @@ class Call(PyTgCalls):
         @self.three.on_update(fl.stream_end())
         @self.four.on_update(fl.stream_end())
         @self.five.on_update(fl.stream_end())
-        async def stream_end_handler1(client:PyTgCalls, update: StreamEnded):
+        async def stream_end_handler1(client:PyTgCalls, update: Update):
             await self.change_stream(client, update.chat_id)
 
 
