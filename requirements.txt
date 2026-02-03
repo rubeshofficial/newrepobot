@@ -1,6 +1,6 @@
 aiofiles
-aiohttp>=3.8.5
-urllib3>=2.0.0
+aiohttp
+asyncio
 beautifulsoup4
 dnspython
 ffmpeg-python
@@ -11,18 +11,17 @@ httpx[http2]
 motor
 pillow
 psutil
-py-tgcalls==0.9.9  # ✅ This is correct
+py-tgcalls==0.9.7
 pykeyboard
 pyrofork
-pyrogram>=2.0.106  # ✅ Updated to specific version
 python-dotenv
 pyyaml
-requests>=2.31.0
+requests
 speedtest-cli
 spotipy
 tgcrypto
 unidecode
-yt-dlp>=2026.01.01
+yt-dlp
 youtube-search
-youtube-search-python>=1.6.6
+youtube-search-python
 py-yt-search
