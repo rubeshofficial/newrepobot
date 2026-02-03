@@ -13,7 +13,7 @@ motor
 pillow
 psutil
 ntgcalls==1.2.3
-git+https://github.com/pytgcalls/pytgcalls.git
+py-tgcalls==2.2.0
 pykeyboard
 pyrofork
 pyrogram==2.0.106
