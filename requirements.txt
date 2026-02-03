@@ -11,8 +11,8 @@ motor
 pillow
 psutil
 
-# 🔥 pytgcalls v3 only
-pytgcalls==3.0.0.dev24
+# ✅ STABLE voice call stack (WORKS)
+pytgcalls==2.0.7
 
 pykeyboard
 pyrofork
