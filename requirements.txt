@@ -11,8 +11,8 @@ motor
 pillow
 psutil
 
-# ✅ pytgcalls v2 (compatible with PyTgCalls import)
-pytgcalls==2.1.0
+# ✅ pytgcalls v3 (working)
+pytgcalls==3.0.0.dev24
 
 pykeyboard
 pyrofork
