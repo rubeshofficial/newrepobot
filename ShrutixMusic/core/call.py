@@ -459,92 +459,225 @@ class Call(PyTgCalls):
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "stream"
             elif "index_" in queued:
-                stream = (
-                    AudioVideoPiped(
-                        videoid,
-                        audio_parameters=HighQualityAudio(),
-                        video_parameters=MediumQualityVideo(),
-                    )
-                    if str(streamtype) == "video"
-                    else AudioPiped(videoid, audio_parameters=HighQualityAudio())
-                )
-                try:
-                    await client.change_stream(chat_id, stream)
-                except:
-                    return await nand.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
-                button = stream_markup(_, chat_id)
-                run = await nand.send_photo(
-                    chat_id=original_chat_id,
-                    photo=config.STREAM_IMG_URL,
-                    caption=_["stream_2"].format(user),
-                    reply_markup=InlineKeyboardMarkup(button),
-                )
-                db[chat_id][0]["mystic"] = run
-                db[chat_id][0]["markup"] = "tg"
-            else:
-                if video:
-                    stream = AudioVideoPiped(
-                        queued,
-                        audio_parameters=HighQualityAudio(),
-                        video_parameters=MediumQualityVideo(),
-                    )
-                else:
-                    stream = AudioPiped(
-                        queued,
-                        audio_parameters=HighQualityAudio(),
-                    )
-                try:
-                    await client.change_stream(chat_id, stream)
-                except:
-                    return await nand.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
-                if videoid == "telegram":
-                    button = stream_markup(_, chat_id)
-                    run = await nand.send_photo(
-                        chat_id=original_chat_id,
-                        photo=config.TELEGRAM_AUDIO_URL
-                        if str(streamtype) == "audio"
-                        else config.TELEGRAM_VIDEO_URL,
-                        caption=_["stream_1"].format(
-                            config.SUPPORT_CHAT, title[:23], check[0]["dur"], user
-                        ),
-                        reply_markup=InlineKeyboardMarkup(button),
-                    )
-                    db[chat_id][0]["mystic"] = run
-                    db[chat_id][0]["markup"] = "tg"
-                elif videoid == "soundcloud":
-                    button = stream_markup(_, chat_id)
-                    run = await nand.send_photo(
-                        chat_id=original_chat_id,
-                        photo=config.SOUNCLOUD_IMG_URL,
-                        caption=_["stream_1"].format(
-                            config.SUPPORT_CHAT, title[:23], check[0]["dur"], user
-                        ),
-                        reply_markup=InlineKeyboardMarkup(button),
-                    )
-                    db[chat_id][0]["mystic"] = run
-                    db[chat_id][0]["markup"] = "tg"
-                else:
-                    img = await get_thumb(videoid)
-                    button = stream_markup(_, chat_id)
-                    run = await nand.send_photo(
-                        chat_id=original_chat_id,
-                        photo=img,
-                        caption=_["stream_1"].format(
-                            f"https://t.me/{nand.username}?start=info_{videoid}",
-                            title[:23],
-                            check[0]["dur"],
-                            user,
-                        ),
-                        reply_markup=InlineKeyboardMarkup(button),
-                    )
-                    db[chat_id][0]["mystic"] = run
-                    db[chat_id][0]["markup"] = "stream"
+async def change_stream(self, client, chat_id):
+    check = db.get(chat_id)
+    popped = None
+    loop = await get_loop(chat_id)
+
+    try:
+        if loop == 0:
+            popped = check.pop(0)
+        else:
+            loop -= 1
+            await set_loop(chat_id, loop)
+
+        await auto_clean(popped)
+
+        if not check:
+            await _clear_(chat_id)
+            return await client.leave_group_call(chat_id)
+
+    except Exception:
+        try:
+            await _clear_(chat_id)
+            return await client.leave_group_call(chat_id)
+        except Exception:
+            return
+
+    # ================= CONTINUE NEXT TRACK ================= #
+
+    queued = check[0].get("file")
+    language = await get_lang(chat_id)
+    _ = get_string(language)
+
+    title = (check[0]["title"]).title()
+    user = check[0]["by"]
+    original_chat_id = check[0]["chat_id"]
+    streamtype = check[0]["streamtype"]
+    videoid = check[0]["vidid"]
+
+    db[chat_id][0]["played"] = 0
+
+    exis = check[0].get("old_dur")
+    if exis:
+        db[chat_id][0]["dur"] = exis
+        db[chat_id][0]["seconds"] = check[0]["old_second"]
+        db[chat_id][0]["speed_path"] = None
+        db[chat_id][0]["speed"] = 1.0
+
+    video = True if str(streamtype) == "video" else False
+
+    # 🛡️ SAFETY CHECK
+    if not isinstance(queued, str):
+        return await nand.send_message(
+            original_chat_id,
+            text=_["call_6"],
+        )
+
+    # ================= LIVE STREAM ================= #
+    if queued.startswith("live_"):
+        n, link = await YouTube.video(videoid, True)
+        if n == 0 or not link:
+            return await nand.send_message(original_chat_id, text=_["call_6"])
+
+        stream = (
+            AudioVideoPiped(
+                link,
+                audio_parameters=HighQualityAudio(),
+                video_parameters=MediumQualityVideo(),
+            )
+            if video
+            else AudioPiped(link, audio_parameters=HighQualityAudio())
+        )
+
+        try:
+            await client.change_stream(chat_id, stream)
+        except Exception:
+            return await nand.send_message(original_chat_id, text=_["call_6"])
+
+        img = await get_thumb(videoid)
+        button = stream_markup(_, chat_id)
+        run = await nand.send_photo(
+            chat_id=original_chat_id,
+            photo=img,
+            caption=_["stream_1"].format(
+                f"https://t.me/{nand.username}?start=info_{videoid}",
+                title[:23],
+                check[0]["dur"],
+                user,
+            ),
+            reply_markup=InlineKeyboardMarkup(button),
+        )
+        db[chat_id][0]["mystic"] = run
+        db[chat_id][0]["markup"] = "tg"
+
+    # ================= VIDEO DOWNLOAD ================= #
+    elif queued.startswith("vid_"):
+        mystic = await nand.send_message(original_chat_id, _["call_7"])
+        try:
+            file_path, _direct = await YouTube.download(
+                videoid,
+                mystic,
+                videoid=True,
+                video=video,
+            )
+        except Exception:
+            return await mystic.edit_text(_["call_6"], disable_web_page_preview=True)
+
+        stream = (
+            AudioVideoPiped(
+                file_path,
+                audio_parameters=HighQualityAudio(),
+                video_parameters=MediumQualityVideo(),
+            )
+            if video
+            else AudioPiped(file_path, audio_parameters=HighQualityAudio())
+        )
+
+        try:
+            await client.change_stream(chat_id, stream)
+        except Exception:
+            return await nand.send_message(original_chat_id, text=_["call_6"])
+
+        await mystic.delete()
+        img = await get_thumb(videoid)
+        button = stream_markup(_, chat_id)
+        run = await nand.send_photo(
+            chat_id=original_chat_id,
+            photo=img,
+            caption=_["stream_1"].format(
+                f"https://t.me/{nand.username}?start=info_{videoid}",
+                title[:23],
+                check[0]["dur"],
+                user,
+            ),
+            reply_markup=InlineKeyboardMarkup(button),
+        )
+        db[chat_id][0]["mystic"] = run
+        db[chat_id][0]["markup"] = "stream"
+
+    # ================= INDEX STREAM ================= #
+    elif queued.startswith("index_"):
+        stream = (
+            AudioVideoPiped(
+                videoid,
+                audio_parameters=HighQualityAudio(),
+                video_parameters=MediumQualityVideo(),
+            )
+            if video
+            else AudioPiped(videoid, audio_parameters=HighQualityAudio())
+        )
+
+        try:
+            await client.change_stream(chat_id, stream)
+        except Exception:
+            return await nand.send_message(original_chat_id, text=_["call_6"])
+
+        button = stream_markup(_, chat_id)
+        run = await nand.send_photo(
+            chat_id=original_chat_id,
+            photo=config.STREAM_IMG_URL,
+            caption=_["stream_2"].format(user),
+            reply_markup=InlineKeyboardMarkup(button),
+        )
+        db[chat_id][0]["mystic"] = run
+        db[chat_id][0]["markup"] = "tg"
+
+    # ================= DIRECT FILE / TELEGRAM ================= #
+    else:
+        stream = (
+            AudioVideoPiped(
+                queued,
+                audio_parameters=HighQualityAudio(),
+                video_parameters=MediumQualityVideo(),
+            )
+            if video
+            else AudioPiped(queued, audio_parameters=HighQualityAudio())
+        )
+
+        try:
+            await client.change_stream(chat_id, stream)
+        except Exception:
+            return await nand.send_message(original_chat_id, text=_["call_6"])
+
+        button = stream_markup(_, chat_id)
+
+        if videoid == "telegram":
+            img = (
+                config.TELEGRAM_AUDIO_URL
+                if str(streamtype) == "audio"
+                else config.TELEGRAM_VIDEO_URL
+            )
+            caption = _["stream_1"].format(
+                config.SUPPORT_CHAT, title[:23], check[0]["dur"], user
+            )
+            markup = "tg"
+
+        elif videoid == "soundcloud":
+            img = config.SOUNCLOUD_IMG_URL
+            caption = _["stream_1"].format(
+                config.SUPPORT_CHAT, title[:23], check[0]["dur"], user
+            )
+            markup = "tg"
+
+        else:
+            img = await get_thumb(videoid)
+            caption = _["stream_1"].format(
+                f"https://t.me/{nand.username}?start=info_{videoid}",
+                title[:23],
+                check[0]["dur"],
+                user,
+            )
+            markup = "stream"
+
+        run = await nand.send_photo(
+            chat_id=original_chat_id,
+            photo=img,
+            caption=caption,
+            reply_markup=InlineKeyboardMarkup(button),
+        )
+        db[chat_id][0]["mystic"] = run
+        db[chat_id][0]["markup"] = markup
 
     async def ping(self):
         pings = []
