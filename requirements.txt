@@ -24,7 +24,7 @@ speedtest-cli
 spotipy
 tgcrypto==1.2.5
 unidecode
-yt-dlp==2024.01.07
+yt-dlp
 youtube-search
 youtube-search-python>=1.6.6
 py-yt-search
