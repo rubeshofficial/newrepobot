@@ -63,6 +63,7 @@ async def _clear_(chat_id):
 
 class Call(PyTgCalls):
     def __init__(self):
+        self._started = False
         self.userbot1 = Client(
             name="ShrutiXAss1",
             api_id=config.API_ID,
@@ -525,7 +526,13 @@ async def change_stream(self, client, chat_id):
         return str(round(sum(pings) / len(pings), 3))
 
     async def start(self):
-        LOGGER(__name__).info("Starting PyTgCalls Client...\n")
+       if self._started:
+           return
+
+    self._started = True
+    LOGGER(__name__).info("Starting PyTgCalls Client...\n")
+
+    try:
         if config.STRING1:
             await self.one.start()
         if config.STRING2:
@@ -536,6 +543,9 @@ async def change_stream(self, client, chat_id):
             await self.four.start()
         if config.STRING5:
             await self.five.start()
+    except Exception:
+        pass
+
 
     async def decorators(self):
         @self.one.on_kicked()
