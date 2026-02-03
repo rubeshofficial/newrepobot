@@ -1,5 +1,6 @@
 aiofiles
 aiohttp>=3.8.5
+asyncio
 urllib3>=2.0.0
 beautifulsoup4
 dnspython
@@ -11,7 +12,7 @@ httpx[http2]
 motor
 pillow
 psutil
-py-tgcalls==0.9.7
+pytgcalls==23.0.0
 pykeyboard
 pyrofork
 pyrogram>=2.0.0
