@@ -16,9 +16,9 @@ BOT_TOKEN = getenv("BOT_TOKEN")
 # Get your mongo url from cloud.mongodb.com
 MONGO_DB_URI = getenv("MONGO_DB_URI")
 
-# Vars For API End Pont.
-YTPROXY_URL = 'https://tgapi.xbitcode.com' ## xBit Music Endpoint.
-YT_API_KEY = 'xbit_SluPnMW0Kt8LM_LLxbfi-GERkUew9_Kt'  ## Your API key like: xbit_10000000xx0233 Get from  https://t.me/tgmusic_apibot
+API_URL = getenv("API_URL", 'https://api.nexgenbots.xyz') #youtube song url
+VIDEO_API_URL = getenv("VIDEO_API_URL", 'https://api.video.nexgenbots.xyz')
+API_KEY = getenv("API_KEY", 'NxGBNexGenBotsb200fd') # youtube song api key, generate free key or buy paid plan from https://console.nexgenbots.xyz
 
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 600))
 
