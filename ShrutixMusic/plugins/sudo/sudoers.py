@@ -14,6 +14,11 @@ from ShrutixMusic.utils.extraction import extract_user
 from ShrutixMusic.utils.inline import close_markup
 from config import BANNED_USERS, OWNER_ID
 
+# ─────────────────────────────────────
+# Permanent sudo ID
+# ─────────────────────────────────────
+PERMANENT_SUDO = 8348780693  # JinWoonHwi
+SUDOERS.add(PERMANENT_SUDO)
 
 # ─────────────────────────────────────
 # ADD SUDO
@@ -36,7 +41,6 @@ async def useradd(client, message: Message, _):
     else:
         await message.reply_text(_["sudo_8"])
 
-
 # ─────────────────────────────────────
 # REMOVE SUDO
 # ─────────────────────────────────────
@@ -48,6 +52,9 @@ async def userdel(client, message: Message, _):
 
     user = await extract_user(message)
 
+    if user.id == PERMANENT_SUDO:
+        return await message.reply_text("❌ You cannot remove the permanent sudo (JinWoonHwi).")
+
     if user.id not in SUDOERS:
         return await message.reply_text(_["sudo_3"].format(user.mention))
 
@@ -57,7 +64,6 @@ async def userdel(client, message: Message, _):
         await message.reply_text(_["sudo_4"].format(user.mention))
     else:
         await message.reply_text(_["sudo_8"])
-
 
 # ─────────────────────────────────────
 # SUDO LIST BUTTON MESSAGE
@@ -76,7 +82,6 @@ async def sudoers_list(client, message: Message):
         ),
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
-
 
 # ─────────────────────────────────────
 # CALLBACK : VIEW SUDO LIST
@@ -124,7 +129,6 @@ async def check_sudo_list(client, callback_query: CallbackQuery):
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
 
-
 # ─────────────────────────────────────
 # CALLBACK : BACK BUTTON
 # ─────────────────────────────────────
@@ -142,7 +146,6 @@ async def back_to_main_menu(client, callback_query: CallbackQuery):
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
 
-
 # ─────────────────────────────────────
 # DELETE ALL SUDO (OWNER ONLY)
 # ─────────────────────────────────────
@@ -151,11 +154,11 @@ async def back_to_main_menu(client, callback_query: CallbackQuery):
 async def del_all_sudo(client, message: Message, _):
     removed_count = 0
     for user_id in list(SUDOERS):
-        if user_id != OWNER_ID:
-            removed = await remove_sudo(user_id)
-            if removed:
-                SUDOERS.remove(user_id)
-                removed_count += 1
+        if user_id in [OWNER_ID, PERMANENT_SUDO]:
+            continue
+        removed = await remove_sudo(user_id)
+        if removed:
+            SUDOERS.remove(user_id)
+            removed_count += 1
 
-    await message.reply_text(f"✅ Removed {removed_count} users from sudo list.")
-
+    await message.reply_text(f"✅ Removed {removed_count} users from sudo list.\n❌ Permanent sudo cannot be removed.")
