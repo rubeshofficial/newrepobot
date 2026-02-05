@@ -19,50 +19,49 @@ from config import BANNED_USERS
     & ~BANNED_USERS
 )
 @AdminRightsCheck
-async def skip(client, message: Message, _, chat_id):
-
-    # ────── SKIP WITH COUNT ──────
+async def skip(_, message: Message, __, chat_id):
+    # ────────── SKIP WITH COUNT (/skip 2) ──────────
     if len(message.command) > 1:
         loop = await get_loop(chat_id)
         if loop != 0:
-            return await message.reply_text(_["admin_8"])
+            return await message.reply_text(__["admin_8"])
 
-        state = message.text.split(None, 1)[1].strip()
+        state = message.command[1]
         if not state.isnumeric():
-            return await message.reply_text(_["admin_9"])
+            return await message.reply_text(__["admin_9"])
 
         state = int(state)
         check = db.get(chat_id)
         if not check:
-            return await message.reply_text(_["queue_2"])
+            return await message.reply_text(__["queue_2"])
 
         count = len(check) - 1
         if count < 1:
-            return await message.reply_text(_["admin_10"])
+            return await message.reply_text(__["admin_10"])
 
         if not 1 <= state <= count:
-            return await message.reply_text(_["admin_11"].format(count))
+            return await message.reply_text(__["admin_11"].format(count))
 
-        for _i in range(state):
+        for _ in range(state):
             popped = check.pop(0)
             if popped:
                 await auto_clean(popped)
 
         if not check:
             await message.reply_text(
-                _["admin_6"].format(
+                __["admin_6"].format(
                     message.from_user.mention,
                     message.chat.title,
                 ),
-                reply_markup=close_markup(_),
+                reply_markup=close_markup(__),
             )
             return await Shruti.stop_stream(chat_id)
 
-    # ────── NORMAL SKIP ──────
+    # ────────── NORMAL SKIP (/skip) ──────────
     else:
         check = db.get(chat_id)
         if not check:
-            return await message.reply_text(_["queue_2"])
+            return await message.reply_text(__["queue_2"])
 
         popped = check.pop(0)
         if popped:
@@ -70,49 +69,77 @@ async def skip(client, message: Message, _, chat_id):
 
         if not check:
             await message.reply_text(
-                _["admin_6"].format(
+                __["admin_6"].format(
                     message.from_user.mention,
                     message.chat.title,
                 ),
-                reply_markup=close_markup(_),
+                reply_markup=close_markup(__),
             )
             return await Shruti.stop_stream(chat_id)
 
-    # ────── NEXT TRACK ──────
-    queued = check[0]["file"]
-    title = check[0]["title"].title()
-    user = check[0]["by"]
-    streamtype = check[0]["streamtype"]
-    videoid = check[0]["vidid"]
-    status = True if str(streamtype) == "video" else None
+    # ────────── PLAY NEXT TRACK ──────────
+    data = check[0]
+    queued = data["file"]
+    title = data["title"].title()
+    user = data["by"]
+    streamtype = data["streamtype"]
+    videoid = data["vidid"]
+    status = True if streamtype == "video" else None
 
     db[chat_id][0]["played"] = 0
 
-    if "old_dur" in check[0]:
-        db[chat_id][0]["dur"] = check[0]["old_dur"]
-        db[chat_id][0]["seconds"] = check[0]["old_second"]
+    if data.get("old_dur"):
+        db[chat_id][0]["dur"] = data["old_dur"]
+        db[chat_id][0]["seconds"] = data["old_second"]
         db[chat_id][0]["speed_path"] = None
         db[chat_id][0]["speed"] = 1.0
 
-    try:
+    # ────────── HANDLE PLAYLIST TYPES ──────────
+
+    # ▶ LIVE STREAM
+    if "live_" in queued:
+        n, link = await YouTube.video(videoid, True)
+        if n == 0:
+            return await message.reply_text(__["admin_7"].format(title))
+
         image = await YouTube.thumbnail(videoid, True)
-    except:
+        await Shruti.skip_stream(chat_id, link, video=status, image=image)
+
+    # ▶ YOUTUBE VIDEO (PLAYLIST)
+    elif "vid_" in queued:
+        mystic = await message.reply_text(__["call_7"])
+        file_path, _ = await YouTube.download(
+            videoid,
+            mystic,
+            videoid=True,
+            video=status,
+        )
+        image = await YouTube.thumbnail(videoid, True)
+        await Shruti.skip_stream(chat_id, file_path, video=status, image=image)
+        await mystic.delete()
+
+    # ▶ TELEGRAM INDEX
+    elif "index_" in queued:
+        await Shruti.skip_stream(chat_id, videoid, video=status)
+
+    # ▶ NORMAL FILE / AUDIO
+    else:
         image = None
+        if videoid not in ["telegram", "soundcloud"]:
+            image = await YouTube.thumbnail(videoid, True)
 
-    try:
         await Shruti.skip_stream(chat_id, queued, video=status, image=image)
-    except:
-        return await message.reply_text(_["call_6"])
 
-    button = stream_markup(_, chat_id)
+    # ────────── NOW PLAYING MESSAGE ──────────
+    button = stream_markup(__, chat_id)
     img = await get_thumb(videoid)
 
     run = await message.reply_photo(
-        photo=img,
-        caption=_["stream_1"].format(
+        photo=img if img else config.STREAM_IMG_URL,
+        caption=__["stream_1"].format(
             f"https://t.me/{nand.username}?start=info_{videoid}",
             title[:23],
-            check[0]["dur"],
+            data["dur"],
             user,
         ),
         reply_markup=InlineKeyboardMarkup(button),
