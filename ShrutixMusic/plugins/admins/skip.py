@@ -7,7 +7,6 @@ from ShrutixMusic.core.call import Shruti
 from ShrutixMusic.misc import db
 from ShrutixMusic.utils.database import get_loop
 from ShrutixMusic.utils.decorators import AdminRightsCheck
-from ShrutixMusic.utils.decorators.language import language
 from ShrutixMusic.utils.inline import close_markup, stream_markup
 from ShrutixMusic.utils.stream.autoclear import auto_clean
 from ShrutixMusic.utils.thumbnails import get_thumb
@@ -19,7 +18,6 @@ from config import BANNED_USERS
     & filters.group
     & ~BANNED_USERS
 )
-@language
 @AdminRightsCheck
 async def skip(client, message: Message, _, chat_id):
 
@@ -45,13 +43,10 @@ async def skip(client, message: Message, _, chat_id):
         if not 1 <= state <= count:
             return await message.reply_text(_["admin_11"].format(count))
 
-        for _ in range(state):
-            try:
-                popped = check.pop(0)
-                if popped:
-                    await auto_clean(popped)
-            except:
-                return await message.reply_text(_["admin_12"])
+        for _i in range(state):
+            popped = check.pop(0)
+            if popped:
+                await auto_clean(popped)
 
         if not check:
             await message.reply_text(
@@ -69,12 +64,9 @@ async def skip(client, message: Message, _, chat_id):
         if not check:
             return await message.reply_text(_["queue_2"])
 
-        try:
-            popped = check.pop(0)
-            if popped:
-                await auto_clean(popped)
-        except:
-            pass
+        popped = check.pop(0)
+        if popped:
+            await auto_clean(popped)
 
         if not check:
             await message.reply_text(
@@ -86,7 +78,7 @@ async def skip(client, message: Message, _, chat_id):
             )
             return await Shruti.stop_stream(chat_id)
 
-    # ────── NEXT TRACK HANDLING ──────
+    # ────── NEXT TRACK ──────
     queued = check[0]["file"]
     title = check[0]["title"].title()
     user = check[0]["by"]
@@ -96,16 +88,11 @@ async def skip(client, message: Message, _, chat_id):
 
     db[chat_id][0]["played"] = 0
 
-    old = check[0].get("old_dur")
-    if old:
-        db[chat_id][0].update(
-            {
-                "dur": old,
-                "seconds": check[0]["old_second"],
-                "speed_path": None,
-                "speed": 1.0,
-            }
-        )
+    if "old_dur" in check[0]:
+        db[chat_id][0]["dur"] = check[0]["old_dur"]
+        db[chat_id][0]["seconds"] = check[0]["old_second"]
+        db[chat_id][0]["speed_path"] = None
+        db[chat_id][0]["speed"] = 1.0
 
     try:
         image = await YouTube.thumbnail(videoid, True)
