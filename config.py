@@ -18,7 +18,7 @@ MONGO_DB_URI = getenv("MONGO_DB_URI")
 
 # Vars For API End Pont.
 YTPROXY_URL = getenv("YTPROXY_URL", 'https://tgapi.xbitcode.com') ## xBit Music Endpoint.
-YT_API_KEY = getenv("YT_API_KEY" , 'xbit_04xcOFjJ9Bs3ynIS35up1O-UdTvHmlUA' ) ## Your API key like: xbit_10000000xx0233 Get from  https://t.me/tgmusic_apibot
+YT_API_KEY = getenv("YT_API_KEY" , 'xbit_FfmuvTV0yB-bKKBfeYYWUQSoG_pLKISl' ) ## Your API key like: xbit_10000000xx0233 Get from  https://t.me/tgmusic_apibot
 
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 600))
 
