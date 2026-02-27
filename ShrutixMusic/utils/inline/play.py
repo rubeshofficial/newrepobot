@@ -2,6 +2,8 @@ import math
 
 from pyrogram.types import InlineKeyboardButton
 
+from pyrogram.enums import ButtonStyle
+
 from ShrutixMusic.utils.formatters import time_to_seconds
 
 
