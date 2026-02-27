@@ -10,6 +10,7 @@ def help_pannel(_, START: Union[bool, int] = None):
         InlineKeyboardButton(
             text=_["CLOSE_BUTTON"],
             callback_data="close",
+            style=ButtonStyle.DANGER
         )
     ]
 
@@ -17,6 +18,7 @@ def help_pannel(_, START: Union[bool, int] = None):
         InlineKeyboardButton(
             text=_["BACK_BUTTON"],
             callback_data="settings_back_helper",
+            style=ButtonStyle.PRIMARY
         )
     ]
 
@@ -80,6 +82,7 @@ def help_back_markup(_):
                 InlineKeyboardButton(
                     text=_["BACK_BUTTON"],
                     callback_data="settings_back_helper",
+                    style=ButtonStyle.PRIMARY
                 ),
             ]
         ]
