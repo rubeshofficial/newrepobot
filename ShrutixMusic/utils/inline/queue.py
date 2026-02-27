@@ -58,9 +58,9 @@ def queue_back_markup(_, CPLAY):
 def aq_markup(_, chat_id):
     buttons = [
         [
-            InlineKeyboardButton(text="▷", callback_data=f"ADMIN Resume|{chat_id}"),style=ButtonStyle.PRIMARY
-            InlineKeyboardButton(text="II", callback_data=f"ADMIN Pause|{chat_id}"),style=ButtonStyle.PRIMARY
-            InlineKeyboardButton(text="‣‣I", callback_data=f"ADMIN Skip|{chat_id}"),style=ButtonStyle.PRIMARY
-            InlineKeyboardButton(text="▢", callback_data=f"ADMIN Stop|{chat_id}"),style=ButtonStyle.DANGER
+            InlineKeyboardButton(text="▷", callback_data=f"ADMIN Resume|{chat_id}",style=ButtonStyle.PRIMARY),
+            InlineKeyboardButton(text="II", callback_data=f"ADMIN Pause|{chat_id}",style=ButtonStyle.PRIMARY),
+            InlineKeyboardButton(text="‣‣I", callback_data=f"ADMIN Skip|{chat_id}",style=ButtonStyle.PRIMARY),
+            InlineKeyboardButton(text="▢", callback_data=f"ADMIN Stop|{chat_id}",style=ButtonStyle.DANGER),
     ]
     return buttons
