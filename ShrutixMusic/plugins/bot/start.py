@@ -1,6 +1,5 @@
 import time
 import asyncio
-import random
 
 from pyrogram import filters
 from pyrogram.enums import ChatType
@@ -26,26 +25,12 @@ from config import BANNED_USERS
 from strings import get_string
 
 
-STICKER_ID = "CAACAgIAAxkBAAEBAjVnjyrcOqBOoPgtfLpcN3vlL7h4eAAC5SsAAmMK-UnNyZDgYsxtfjYE"
-
-EFFECT_ID = [
-    5046509860389126442,
-    5107584321108051014,
-    5104841245755180586,
-    5159385139981059251,
-]
-
-
 # ───────────── PRIVATE START ───────────── #
 
 @nand.on_message(filters.command(["start"]) & filters.private & ~BANNED_USERS)
 @LanguageStart
 async def start_pm(client, message: Message, _):
     await add_served_user(message.from_user.id)
-
-    sticker = await message.reply_sticker(STICKER_ID)
-    await asyncio.sleep(2)
-    await sticker.delete()
 
     # ───── START WITH ARG ───── #
     if len(message.text.split()) > 1:
@@ -139,13 +124,12 @@ async def start_pm(client, message: Message, _):
 
     # ───── NORMAL START ───── #
     await nand.send_photo(
-        chat_id=message.chat.id,
-        photo=config.START_IMG_URL,
-        message_effect_id=random.choice(EFFECT_ID),
-        caption=_["start_2"].format(message.from_user.mention, nand.mention),
-        reply_markup=InlineKeyboardMarkup(private_panel(_)),
-        has_spoiler=True,
-    )
+    chat_id=message.chat.id,
+    photo=config.START_IMG_URL,
+    caption=_["start_2"].format(message.from_user.mention, nand.mention),
+    reply_markup=InlineKeyboardMarkup(private_panel(_)),
+    has_spoiler=True,
+)
 
 
 # ───────────── GROUP START ───────────── #
@@ -210,3 +194,4 @@ async def welcome(client, message: Message):
 
         except Exception as e:
             print("WELCOME ERROR:", e)
+
