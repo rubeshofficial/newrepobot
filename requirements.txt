@@ -11,9 +11,9 @@ httpx[http2]
 motor
 pillow
 psutil
-py-tgcalls==0.9.7
+py-tgcalls
 pykeyboard
-pyrofork
+git+https://github.com/KurimuzonAkuma/Kurigram.git
 python-dotenv
 pyyaml
 requests
