@@ -1,6 +1,7 @@
 from pyrogram.types import InlineKeyboardButton
 import config
 from ShrutixMusic import nand
+from pyrogram.enums import ButtonStyle
 
 
 # ---------------- GROUP START PANEL ---------------- #
@@ -28,14 +29,14 @@ def private_panel(_):
         [
             InlineKeyboardButton(
                 text=_["S_B_3"],
-                style=ButtonStyle.DANGER
+                style=ButtonStyle.DANGER,
                 url=f"https://t.me/{nand.username}?startgroup=true",
             ),
         ],
         [
             InlineKeyboardButton(
                 text=_["S_B_5"],
-                style=ButtonStyle.PRIMARY
+                style=ButtonStyle.PRIMARY,
                 url="https://t.me/Rubesh_official_18",   # same as other repo
             ),
             InlineKeyboardButton(
@@ -56,7 +57,7 @@ def private_panel(_):
         [
             InlineKeyboardButton(
                 text=_["S_B_4"],
-                style=ButtonStyle.SUCCESS
+                style=ButtonStyle.SUCCESS,
                 callback_data="settings_back_helper",
             ),
         ],
