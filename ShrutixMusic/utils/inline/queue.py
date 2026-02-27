@@ -1,7 +1,6 @@
 from typing import Union
 
 from pyrogram.enums import ButtonStyle
-
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 
@@ -22,7 +21,7 @@ def queue_markup(
         ]
     ]
 
-    dur = [
+    dur_buttons = [
         [
             InlineKeyboardButton(
                 text=_["QU_B_2"].format(played, dur),
@@ -37,7 +36,7 @@ def queue_markup(
         ],
     ]
 
-    upl = InlineKeyboardMarkup(not_dur if DURATION == "Unknown" else dur)
+    upl = InlineKeyboardMarkup(not_dur if DURATION == "Unknown" else dur_buttons)
     return upl
 
 
@@ -58,9 +57,26 @@ def queue_back_markup(_, CPLAY):
 def aq_markup(_, chat_id):
     buttons = [
         [
-            InlineKeyboardButton(text="▷", callback_data=f"ADMIN Resume|{chat_id}",style=ButtonStyle.PRIMARY),
-            InlineKeyboardButton(text="II", callback_data=f"ADMIN Pause|{chat_id}",style=ButtonStyle.PRIMARY),
-            InlineKeyboardButton(text="‣‣I", callback_data=f"ADMIN Skip|{chat_id}",style=ButtonStyle.PRIMARY),
-            InlineKeyboardButton(text="▢", callback_data=f"ADMIN Stop|{chat_id}",style=ButtonStyle.DANGER),
+            InlineKeyboardButton(
+                text="▷", 
+                callback_data=f"ADMIN Resume|{chat_id}",
+                style=ButtonStyle.PRIMARY
+            ),
+            InlineKeyboardButton(
+                text="II", 
+                callback_data=f"ADMIN Pause|{chat_id}",
+                style=ButtonStyle.PRIMARY
+            ),
+            InlineKeyboardButton(
+                text="‣‣I", 
+                callback_data=f"ADMIN Skip|{chat_id}",
+                style=ButtonStyle.PRIMARY
+            ),
+            InlineKeyboardButton(
+                text="▢", 
+                callback_data=f"ADMIN Stop|{chat_id}",
+                style=ButtonStyle.DANGER
+            ),
+        ]
     ]
-    return buttons
+    return InlineKeyboardMarkup(buttons)
