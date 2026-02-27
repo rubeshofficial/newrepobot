@@ -51,6 +51,7 @@ def private_panel(_):
             ),
             InlineKeyboardButton(
                 text=_["S_B_6"],
+                style=ButtonStyle.PRIMARY,
                 url=config.SUPPORT_CHANNEL,
             ),
         ],
