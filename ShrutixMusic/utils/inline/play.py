@@ -57,11 +57,11 @@ def stream_markup_timer(_, chat_id, played, dur):
 
     buttons = [
         [
-            InlineKeyboardButton(text="▷", callback_data=f"ADMIN Resume|{chat_id}"),style=ButtonStyle.PRIMARY
-            InlineKeyboardButton(text="II", callback_data=f"ADMIN Pause|{chat_id}"),style=ButtonStyle.PRIMARY
-            InlineKeyboardButton(text="↻", callback_data=f"ADMIN Replay|{chat_id}"),style=ButtonStyle.PRIMARY
-            InlineKeyboardButton(text="‣‣I", callback_data=f"ADMIN Skip|{chat_id}"),style=ButtonStyle.PRIMARY
-            InlineKeyboardButton(text="▢", callback_data=f"ADMIN Stop|{chat_id}"),style=ButtonStyle.DANGER
+            InlineKeyboardButton(text="▷", callback_data=f"ADMIN Resume|{chat_id}",style=ButtonStyle.PRIMARY),
+            InlineKeyboardButton(text="II", callback_data=f"ADMIN Pause|{chat_id}",style=ButtonStyle.PRIMARY),
+            InlineKeyboardButton(text="↻", callback_data=f"ADMIN Replay|{chat_id}",style=ButtonStyle.PRIMARY),
+            InlineKeyboardButton(text="‣‣I", callback_data=f"ADMIN Skip|{chat_id}",style=ButtonStyle.PRIMARY),
+            InlineKeyboardButton(text="▢", callback_data=f"ADMIN Stop|{chat_id}",style=ButtonStyle.DANGER),
         ],
         [
             InlineKeyboardButton(
@@ -76,11 +76,11 @@ def stream_markup_timer(_, chat_id, played, dur):
 def stream_markup(_, chat_id):
     buttons = [
         [
-            InlineKeyboardButton(text="▷", callback_data=f"ADMIN Resume|{chat_id}"),style=ButtonStyle.PRIMARY
-            InlineKeyboardButton(text="II", callback_data=f"ADMIN Pause|{chat_id}"),style=ButtonStyle.PRIMARY
-            InlineKeyboardButton(text="↻", callback_data=f"ADMIN Replay|{chat_id}"),style=ButtonStyle.PRIMARY
-            InlineKeyboardButton(text="‣‣I", callback_data=f"ADMIN Skip|{chat_id}"),style=ButtonStyle.PRIMARY
-            InlineKeyboardButton(text="▢", callback_data=f"ADMIN Stop|{chat_id}"),style=ButtonStyle.DANGER
+            InlineKeyboardButton(text="▷", callback_data=f"ADMIN Resume|{chat_id}",style=ButtonStyle.PRIMARY),
+            InlineKeyboardButton(text="II", callback_data=f"ADMIN Pause|{chat_id}",style=ButtonStyle.PRIMARY),
+            InlineKeyboardButton(text="↻", callback_data=f"ADMIN Replay|{chat_id}",style=ButtonStyle.PRIMARY),
+            InlineKeyboardButton(text="‣‣I", callback_data=f"ADMIN Skip|{chat_id}",style=ButtonStyle.PRIMARY),
+            InlineKeyboardButton(text="▢", callback_data=f"ADMIN Stop|{chat_id}",style=ButtonStyle.DANGER),
         ]
     ]
     return buttons
