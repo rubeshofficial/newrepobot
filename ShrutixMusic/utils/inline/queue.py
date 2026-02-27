@@ -1,7 +1,7 @@
 from typing import Union
 
-from pyrogram.enums import ButtonStyle
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from pyrogram.enums import ButtonStyle
 
 
 def queue_markup(
@@ -12,26 +12,31 @@ def queue_markup(
     played: Union[bool, int] = None,
     dur: Union[bool, int] = None,
 ):
+    # When duration unknown
     not_dur = [
         [
             InlineKeyboardButton(
                 text=_["QU_B_1"],
                 callback_data=f"GetQueued {CPLAY}|{videoid}",
+                style=ButtonStyle.PRIMARY  # Blue
             ),
         ]
     ]
 
+    # When duration available
     dur_buttons = [
         [
             InlineKeyboardButton(
                 text=_["QU_B_2"].format(played, dur),
                 callback_data="GetTimer",
+                style=ButtonStyle.DEFAULT  # Neutral timer
             )
         ],
         [
             InlineKeyboardButton(
                 text=_["QU_B_1"],
                 callback_data=f"GetQueued {CPLAY}|{videoid}",
+                style=ButtonStyle.PRIMARY  # Blue
             ),
         ],
     ]
@@ -47,6 +52,7 @@ def queue_back_markup(_, CPLAY):
                 InlineKeyboardButton(
                     text=_["BACK_BUTTON"],
                     callback_data=f"queue_back_timer {CPLAY}",
+                    style=ButtonStyle.PRIMARY  # Blue back button
                 ),
             ]
         ]
@@ -58,25 +64,25 @@ def aq_markup(_, chat_id):
     buttons = [
         [
             InlineKeyboardButton(
-                text="▷", 
+                text="▷",
                 callback_data=f"ADMIN Resume|{chat_id}",
-                style=ButtonStyle.PRIMARY
+                style=ButtonStyle.PRIMARY  
             ),
             InlineKeyboardButton(
-                text="II", 
+                text="II",
                 callback_data=f"ADMIN Pause|{chat_id}",
-                style=ButtonStyle.PRIMARY
+                style=ButtonStyle.PRIMARY  # Blue
             ),
             InlineKeyboardButton(
-                text="‣‣I", 
+                text="‣‣I",
                 callback_data=f"ADMIN Skip|{chat_id}",
-                style=ButtonStyle.PRIMARY
+                style=ButtonStyle.PRIMARY  # Blue
             ),
             InlineKeyboardButton(
-                text="▢", 
+                text="▢",
                 callback_data=f"ADMIN Stop|{chat_id}",
-                style=ButtonStyle.DANGER
+                style=ButtonStyle.DANGER  # Red
             ),
-        ]
+        ],
     ]
-    return InlineKeyboardMarkup(buttons)
+    return buttons
