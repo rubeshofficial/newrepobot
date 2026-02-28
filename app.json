@@ -14,12 +14,12 @@
     "env": {
       "API_ID": {
         "description": "Get this value from https://my.telegram.org",
-        "value": "20576146",
+        "value": "36720386",
         "required": true
       },
       "API_HASH": {
         "description": "Get this value from https://my.telegram.org",
-        "value": "388a6121ab68f24a0192e7009265a179",
+        "value": "47b36d244ba6926d65826a9a461d1cec",
         "required": true
       },
       "BOT_TOKEN": {
