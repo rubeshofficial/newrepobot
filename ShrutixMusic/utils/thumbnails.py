@@ -175,7 +175,7 @@ async def get_thumb(videoid: str) -> str:
     # ---------- SIGNATURE ----------
     draw.text(
         (40, 680),
-        "Dev: @JinWoonHwi",
+        "Dev: @DhiyaBots",
         font=small_font,
         fill=COLORS["signature"]
     )
