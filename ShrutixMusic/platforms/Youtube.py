@@ -13,8 +13,7 @@ from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from py_yt import VideosSearch, CustomSearch
-import base64
+from ytSearch import VideosSearch, Playlist
 from ShrutixMusic import LOGGER
 from ShrutixMusic.utils.database import is_on_off
 from ShrutixMusic.utils.formatters import time_to_seconds
@@ -35,56 +34,6 @@ def cookie_txt_file():
         return f"""cookies/{str(cookie_txt_file).split("/")[-1]}"""
     except:
         return None
-
-
-async def check_file_size(link):
-    async def get_format_info(link):
-        proc = await asyncio.create_subprocess_exec(
-            "yt-dlp",
-            "--cookies", cookie_txt_file(),
-            "-J",
-            link,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE
-        )
-        stdout, stderr = await proc.communicate()
-        if proc.returncode != 0:
-            print(f'Error:\n{stderr.decode()}')
-            return None
-        return json.loads(stdout.decode())
-
-    def parse_size(formats):
-        total_size = 0
-        for format in formats:
-            if 'filesize' in format:
-                total_size += format['filesize']
-        return total_size
-
-    info = await get_format_info(link)
-    if info is None:
-        return None
-    
-    formats = info.get('formats', [])
-    if not formats:
-        print("No formats found.")
-        return None
-    
-    total_size = parse_size(formats)
-    return total_size
-
-async def shell_cmd(cmd):
-    proc = await asyncio.create_subprocess_shell(
-        cmd,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-    )
-    out, errorz = await proc.communicate()
-    if errorz:
-        if "unavailable videos are hidden" in (errorz.decode("utf-8")).lower():
-            return out.decode("utf-8")
-        else:
-            return errorz.decode("utf-8")
-    return out.decode("utf-8")
 
 
 class YouTubeAPI:
@@ -214,7 +163,6 @@ class YouTubeAPI:
 
         proc = await asyncio.create_subprocess_exec(
             "yt-dlp",
-            "--cookies",cookie_txt_file(),
             "-g",
             "-f",
             "best[height<=?720][width<=?1280]",
@@ -237,17 +185,28 @@ class YouTubeAPI:
             link = link.split("?si=")[0]
         elif "&si=" in link:
             link = link.split("&si=")[0]
-        playlist = await shell_cmd(
-            f"yt-dlp -i --get-id --flat-playlist --cookies {cookie_txt_file()} --playlist-end {limit} --skip-download {link}"
-        )
-        try:
-            result = playlist.split("\n")
-            for key in result:
-                if key == "":
-                    result.remove(key)
-        except:
-            result = []
-        return result
+
+        playlist = await Playlist.get(link)
+        if playlist:
+            videos = []
+            for video in playlist["videos"][:limit]:
+                try:
+                    duration = video.get("duration")
+                    if duration:
+                        duration_sec = int(time_to_seconds(duration))
+                    else:
+                        duration_sec = 0
+                    videos.append({
+                        "vidid": video["id"],
+                        "title": video.get("title", "Unknown"),
+                        "duration_min": duration,
+                        "duration_sec": duration_sec,
+                        "thumbnail": video.get("thumbnails", [{}])[0].get("url", "").split("?")[0] if video.get("thumbnails") else "",
+                    })
+                except:
+                    continue
+            return videos
+        return None
 
     async def track(self, link: str, videoid: Union[bool, str] = None):
         if videoid:
@@ -284,7 +243,7 @@ class YouTubeAPI:
             link = link.split("?si=")[0]
         elif "&si=" in link:
             link = link.split("&si=")[0]
-        ytdl_opts = {"quiet": True, "cookiefile" : cookie_txt_file()}
+        ytdl_opts = {"quiet": True}
         ydl = yt_dlp.YoutubeDL(ytdl_opts)
         with ydl:
             formats_available = []
@@ -430,12 +389,7 @@ class YouTubeAPI:
                 
                 headers = {
                     "x-api-key": f"{YT_API_KEY}",
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-                    "Accept": "application/json",
-                    "X-Audio-Quality": "high",  # Request high quality audio
-                    "X-Format-Preference": "opus,m4a,mp3",  # Preferred audio formats
-                    "X-Bitrate-Preference": "256,192,128",  # Bitrate preferences
-                    "X-Enhance-Audio": "true"  # Request enhanced audio processing
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
                 }
                 
                 filepath = os.path.join("downloads", f"{vid_id}.mp3")
@@ -444,23 +398,7 @@ class YouTubeAPI:
                     return filepath
                 
                 session = create_session()
-                
-                # First get audio info with enhanced quality parameters
-                audio_params = {
-                    "enhance_audio": "true",
-                    "prefer_bitrate": "256",  # Prefer 256kbps for best quality
-                    "optimize_for_voice_chat": "true",  # Optimize for Telegram voice chat
-                    "include_metadata": "true",  # Include audio metadata
-                    "normalize_audio": "true",  # Normalize audio levels
-                    "preserve_bass": "true"  # Preserve bass frequencies
-                }
-                
-                getAudio = session.get(
-                    f"{YTPROXY}/info/{vid_id}", 
-                    headers=headers, 
-                    params=audio_params,
-                    timeout=60
-                )
+                getAudio = session.get(f"{YTPROXY}/info/{vid_id}", headers=headers, timeout=60)
                 
                 try:
                     songData = getAudio.json()
@@ -472,33 +410,9 @@ class YouTubeAPI:
                 
                 status = songData.get('status')
                 if status == 'success':
-                    audio_url = songData['audio_url']
-                    
-                    # Check if we have multiple quality options
-                    if 'audio_qualities' in songData:
-                        qualities = songData['audio_qualities']
-                        # Select best available quality
-                        best_quality = None
-                        quality_priority = ['256kbps', '192kbps', '128kbps', 'high', 'medium']
-                        
-                        for quality in quality_priority:
-                            if quality in qualities:
-                                best_quality = qualities[quality]
-                                break
-                        
-                        if best_quality and best_quality != audio_url:
-                            audio_url = best_quality
-                            logger.info(f"Selected enhanced audio quality: {quality}")
-                    
-                    # Add audio enhancement parameters to download URL
-                    if '?' in audio_url:
-                        audio_url += '&enhance=true&normalize=true&preserve_bass=true'
-                    else:
-                        audio_url += '?enhance=true&normalize=true&preserve_bass=true'
-                    
+                    audio_url = songData['audio_url']                    
                     result = await download_with_requests(audio_url, filepath, headers)
                     if result:
-                        logger.info(f"Downloaded enhanced audio for {vid_id}")
                         return result
                     
                     return None
@@ -632,13 +546,7 @@ class YouTubeAPI:
                 
                 headers = {
                     "x-api-key": f"{YT_API_KEY}",
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-                    "Accept": "application/json",
-                    "X-Audio-Quality": "premium",  # Request premium quality
-                    "X-Format-Preference": "opus,m4a,mp3",
-                    "X-Bitrate-Preference": "320,256,192",  # Higher bitrate preference
-                    "X-Enhance-Audio": "true",
-                    "X-Audio-Enhancement": "bass_boost+normalize+cleaning"  # Audio enhancement options
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
                 }
                 
                 filepath = f"downloads/{title}.mp3"
@@ -647,26 +555,7 @@ class YouTubeAPI:
                     return filepath
                 
                 session = create_session()
-                
-                # Enhanced audio parameters for song downloads
-                audio_params = {
-                    "enhance_audio": "true",
-                    "prefer_bitrate": "320",  # Highest quality for songs
-                    "optimize_for_voice_chat": "true",
-                    "include_metadata": "true",
-                    "normalize_audio": "true",
-                    "preserve_bass": "true",
-                    "enhance_clarity": "true",  # Enhance audio clarity
-                    "dynamic_range": "wide",  # Wide dynamic range
-                    "audio_profile": "telegram_optimized"  # Telegram-optimized profile
-                }
-                
-                getAudio = session.get(
-                    f"{YTPROXY}/info/{vid_id}", 
-                    headers=headers, 
-                    params=audio_params,
-                    timeout=60
-                )
+                getAudio = session.get(f"{YTPROXY}/info/{vid_id}", headers=headers, timeout=60)
                 
                 try:
                     audioData = getAudio.json()
@@ -680,35 +569,8 @@ class YouTubeAPI:
                 if status == 'success':
                     audio_url = audioData['audio_url']
                     
-                    # Check for enhanced audio options
-                    if 'enhanced_audio_url' in audioData:
-                        audio_url = audioData['enhanced_audio_url']
-                        logger.info(f"Using enhanced audio URL for {title}")
-                    elif 'audio_qualities' in audioData:
-                        # Select best available quality
-                        quality_map = {
-                            '320kbps': 'highest',
-                            '256kbps': 'high',
-                            '192kbps': 'medium',
-                            '128kbps': 'standard'
-                        }
-                        
-                        for quality_key, quality_url in audioData['audio_qualities'].items():
-                            if '320' in quality_key or 'highest' in quality_key.lower():
-                                audio_url = quality_url
-                                logger.info(f"Selected 320kbps quality for {title}")
-                                break
-                    
-                    # Add enhancement parameters
-                    if '?' in audio_url:
-                        audio_url += '&enhance=true&normalize=true&bass_boost=true&cleaning=true'
-                    else:
-                        audio_url += '?enhance=true&normalize=true&bass_boost=true&cleaning=true'
-                    
                     result = await download_with_requests(audio_url, filepath, headers)
-                    if result:
-                        logger.info(f"Downloaded crystal clear audio for: {title}")
-                        return result
+                    return result
                     
                 logger.error(f"API Error: {audioData.get('message', 'Unknown error')}")
                 return None
