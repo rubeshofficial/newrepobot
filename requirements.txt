@@ -22,7 +22,6 @@ spotipy
 tgcrypto
 unidecode
 yt-dlp
-yt-search-py
 youtube-search
 youtube-search-python
 py-yt-search
