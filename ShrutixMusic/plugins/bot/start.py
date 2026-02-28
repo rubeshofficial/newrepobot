@@ -25,6 +25,27 @@ from config import BANNED_USERS
 from strings import get_string
 
 
+# ───────── SAFE PHOTO SENDER ───────── #
+
+async def safe_send_photo(chat_id, photo, caption, reply_markup=None, spoiler=False):
+    try:
+        return await nand.send_photo(
+            chat_id=chat_id,
+            photo=photo,
+            caption=caption,
+            reply_markup=reply_markup,
+            has_spoiler=spoiler,
+        )
+    except Exception:
+        # Fallback if image fails
+        return await nand.send_message(
+            chat_id=chat_id,
+            text=caption,
+            reply_markup=reply_markup,
+            disable_web_page_preview=True,
+        )
+
+
 # ───────────── PRIVATE START ───────────── #
 
 @nand.on_message(filters.command(["start"]) & filters.private & ~BANNED_USERS)
@@ -32,29 +53,22 @@ from strings import get_string
 async def start_pm(client, message: Message, _):
     await add_served_user(message.from_user.id)
 
-    # ───── START WITH ARG ───── #
     if len(message.text.split()) > 1:
         name = message.text.split(None, 1)[1]
 
         # HELP
         if name.startswith("help"):
-            return await nand.send_photo(
+            return await safe_send_photo(
                 chat_id=message.chat.id,
                 photo=config.START_IMG_URL,
                 caption=_["help_1"].format(config.SUPPORT_CHAT),
                 reply_markup=help_pannel(_),
-                has_spoiler=True,
+                spoiler=True,
             )
 
         # SUDO LIST
         if name.startswith("sud"):
             await sudoers_list(client=client, message=message, _=_)
-            if await is_on_off(2):
-                await nand.send_message(
-                    config.LOGGER_ID,
-                    f"{message.from_user.mention} checked <b>sudo list</b>\n\n"
-                    f"ID: <code>{message.from_user.id}</code>",
-                )
             return
 
         # TRACK INFO
@@ -81,18 +95,12 @@ async def start_pm(client, message: Message, _):
             channel = r.get("channel", {})
             channel_name = channel.get("name", "Unknown")
 
-            channellink = (
-                channel.get("link")
-                or (f"https://t.me/{channel['username']}" if channel.get("username") else None)
-                or link
-            )
-
             text = _["start_6"].format(
                 title,
                 duration,
                 views,
                 published,
-                channellink,
+                link,
                 channel_name,
                 nand.mention,
             )
@@ -107,29 +115,22 @@ async def start_pm(client, message: Message, _):
             )
 
             await m.delete()
-            await nand.send_photo(
+            await safe_send_photo(
                 chat_id=message.chat.id,
                 photo=thumbnail,
                 caption=text,
                 reply_markup=buttons,
             )
-
-            if await is_on_off(2):
-                await nand.send_message(
-                    config.LOGGER_ID,
-                    f"{message.from_user.mention} checked track info\n"
-                    f"ID: <code>{message.from_user.id}</code>",
-                )
             return
 
-    # ───── NORMAL START ───── #
-    await nand.send_photo(
-    chat_id=message.chat.id,
-    photo=config.START_IMG_URL,
-    caption=_["start_2"].format(message.from_user.mention, nand.mention),
-    reply_markup=InlineKeyboardMarkup(private_panel(_)),
-    has_spoiler=True,
-)
+    # NORMAL START
+    await safe_send_photo(
+        chat_id=message.chat.id,
+        photo=config.START_IMG_URL,
+        caption=_["start_2"].format(message.from_user.mention, nand.mention),
+        reply_markup=InlineKeyboardMarkup(private_panel(_)),
+        spoiler=True,
+    )
 
 
 # ───────────── GROUP START ───────────── #
@@ -138,7 +139,9 @@ async def start_pm(client, message: Message, _):
 @LanguageStart
 async def start_gp(client, message: Message, _):
     uptime = int(time.time() - _boot_)
-    await message.reply_photo(
+
+    await safe_send_photo(
+        chat_id=message.chat.id,
         photo=config.START_IMG_URL,
         caption=_["start_1"].format(
             nand.mention,
@@ -146,6 +149,7 @@ async def start_gp(client, message: Message, _):
         ),
         reply_markup=InlineKeyboardMarkup(start_panel(_)),
     )
+
     await add_served_chat(message.chat.id)
 
 
@@ -178,7 +182,8 @@ async def welcome(client, message: Message):
                 )
                 return await nand.leave_chat(message.chat.id)
 
-            await message.reply_photo(
+            await safe_send_photo(
+                chat_id=message.chat.id,
                 photo=config.START_IMG_URL,
                 caption=_["start_3"].format(
                     message.from_user.first_name,
@@ -194,4 +199,3 @@ async def welcome(client, message: Message):
 
         except Exception as e:
             print("WELCOME ERROR:", e)
-
