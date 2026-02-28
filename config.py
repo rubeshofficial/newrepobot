@@ -36,11 +36,11 @@ HEROKU_API_KEY = getenv("HRKU-AARNPF4mHn8lHcYoTTAIDsc7jVE1i3S-achfKqLKnT8g_____w
 
 UPSTREAM_REPO = getenv(
     "UPSTREAM_REPO",
-    "https://github.com/cookies2002/Zyllamusicbot",
+    "https://github.com/vk0908/YunekoMusicBot",
 )
 UPSTREAM_BRANCH = getenv("UPSTREAM_BRANCH", "main")
 GIT_TOKEN = getenv(
-    "GIT_TOKEN", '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'
+    "GIT_TOKEN", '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'
 )  # Fill this variable if your upstream repository is private
 
 SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/DhiyaBots")
