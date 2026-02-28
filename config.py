@@ -18,7 +18,7 @@ MONGO_DB_URI = getenv("MONGO_DB_URI")
 
 API_URL = getenv("API_URL", 'https://api.nexgenbots.xyz') #youtube song url
 VIDEO_API_URL = getenv("VIDEO_API_URL", 'https://api.video.nexgenbots.xyz')
-API_KEY = getenv("API_KEY", None) # youtube song api key, generate free key or buy paid plan from https://console.nexgenbots.xyz
+API_KEY = getenv("API_KEY", '30DxNexGenBots837e1f') # youtube song api key, generate free key or buy paid plan from https://console.nexgenbots.xyz
 
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 600))
 
