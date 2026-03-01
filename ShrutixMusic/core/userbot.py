@@ -111,8 +111,8 @@ class Userbot(Client):
                 await self.two.start()
                 
                 try:
-                    await self.two.join_chat("unhealed_notess")
-                    await self.two.join_chat("unhealed_notess")
+                    await self.two.join_chat("MUSIC_BOT_WORLD")
+                    await self.two.join_chat("MUSIC_BOT_WORLD")
                 except:
                     pass
                     
@@ -139,8 +139,8 @@ class Userbot(Client):
                 await self.three.start()
                 
                 try:
-                    await self.three.join_chat("unhealed_notess")
-                    await self.three.join_chat("unhealed_notess")
+                    await self.three.join_chat("MUSIC_BOT_WORLD")
+                    await self.three.join_chat("MUSIC_BOT_WORLD")
                 except:
                     pass
                     
@@ -166,8 +166,8 @@ class Userbot(Client):
                 await self.four.start()
                 
                 try:
-                    await self.four.join_chat("unhealed_notess")
-                    await self.four.join_chat("unhealed_notess")
+                    await self.four.join_chat("MUSIC_BOT_WORLD")
+                    await self.four.join_chat("MUSIC_BOT_WORLD")
                 except:
                     pass
                     
@@ -193,8 +193,8 @@ class Userbot(Client):
                 await self.five.start()
                 
                 try:
-                    await self.five.join_chat("unhealed_notess")
-                    await self.five.join_chat("unhealed_notess")
+                    await self.five.join_chat("MUSIC_BOT_WORLD")
+                    await self.five.join_chat("MUSIC_BOT_WORLD")
                 except:
                     pass
                     
