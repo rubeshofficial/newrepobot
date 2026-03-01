@@ -29,7 +29,7 @@ def queue_markup(
             InlineKeyboardButton(
                 text=_["QU_B_2"].format(played, dur),
                 callback_data="GetTimer",
-                style=ButtonStyle.DEFAULT  # Neutral timer
+                  style=ButtonStyle.PRIMARY  # Neutral timer
             )
         ],
         [
@@ -66,7 +66,7 @@ def aq_markup(_, chat_id):
             InlineKeyboardButton(
                 text="▷",
                 callback_data=f"ADMIN Resume|{chat_id}",
-                style=ButtonStyle.PRIMARY  
+                style=ButtonStyle.DANGER  # Red  
             ),
             InlineKeyboardButton(
                 text="II",
