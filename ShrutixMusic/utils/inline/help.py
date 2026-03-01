@@ -31,42 +31,51 @@ def help_pannel(_, START: Union[bool, int] = None):
                 InlineKeyboardButton(
                     text=_["H_B_25"],
                     callback_data="help_callback hb1",
+                     style=ButtonStyle.PRIMARY  # Blue
                 ),
                 InlineKeyboardButton(
                     text=_["H_B_26"],
                     callback_data="help_callback hb2",
+                     style=ButtonStyle.PRIMARY  # Blue
                 ),
                 InlineKeyboardButton(
                     text=_["H_B_28"],
                     callback_data="help_callback hb3",
+                     style=ButtonStyle.PRIMARY  # Blue
                 ),
             ],
             [
                 InlineKeyboardButton(
                     text=_["H_B_27"],
                     callback_data="help_callback hb4",
+                     style=ButtonStyle.PRIMARY  # Blue
                 ),
                 InlineKeyboardButton(
                     text=_["H_B_31"],
                     callback_data="help_callback hb6",
+                     style=ButtonStyle.PRIMARY  # Blue
                 ),
                 InlineKeyboardButton(
                     text=_["H_B_29"],
                     callback_data="help_callback hb7",
+                     style=ButtonStyle.PRIMARY  # Blue
                 ),
             ],
             [
                 InlineKeyboardButton(
                     text=_["H_B_33"],
                     callback_data="help_callback hb11",
+                     style=ButtonStyle.PRIMARY  # Blue
                 ),
                 InlineKeyboardButton(
                     text=_["H_B_30"],
                     callback_data="help_callback hb9",
+                     style=ButtonStyle.PRIMARY  # Blue
                 ),
                 InlineKeyboardButton(
                     text=_["H_B_32"],
                     callback_data="help_callback hb10",
+                     style=ButtonStyle.PRIMARY  # Blue
                 ),
             ],
             mark,
