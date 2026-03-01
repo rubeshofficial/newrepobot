@@ -17,7 +17,7 @@ from config import BANNED_USERS, OWNER_ID
 # ─────────────────────────────────────
 # Permanent sudo ID
 # ─────────────────────────────────────
-PERMANENT_SUDO = 8487018201  # ʀ ᴜ ʙ ᴇ ꜱ ʜ
+PERMANENT_SUDO = 7252249791  # 𝐃𝐄𝐍𝐊𝐈
 SUDOERS.add(PERMANENT_SUDO)
 
 # ─────────────────────────────────────
@@ -53,7 +53,7 @@ async def userdel(client, message: Message, _):
     user = await extract_user(message)
 
     if user.id == PERMANENT_SUDO:
-        return await message.reply_text("❌ You cannot remove the permanent sudo (JinWoonHwi).")
+        return await message.reply_text("❌ You cannot remove the permanent sudo (Denki1234).")
 
     if user.id not in SUDOERS:
         return await message.reply_text(_["sudo_3"].format(user.mention))
@@ -162,4 +162,5 @@ async def del_all_sudo(client, message: Message, _):
             removed_count += 1
 
     await message.reply_text(f"✅ Removed {removed_count} users from sudo list.\n❌ Permanent sudo cannot be removed.")
+
 
