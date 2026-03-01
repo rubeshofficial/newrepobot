@@ -24,7 +24,7 @@
 ## 🌟 Quick Deploy
 
 <p align="center">
-<a href="https://dashboard.heroku.com/new?template=https://github.com/vk0908/YunekoMusicBot"><img src="https://img.shields.io/badge/Deploy%20To%20Heroku-purple?style=for-the-badge&logo=heroku&logoColor=white" width="200px" alt="Deploy to Heroku"></a>
+<a href="https://dashboard.heroku.com/new?template=https://github.com/denki307/PANDAMUSICBOT"><img src="https://img.shields.io/badge/Deploy%20To%20Heroku-purple?style=for-the-badge&logo=heroku&logoColor=white" width="200px" alt="Deploy to Heroku"></a>
 </p>
 
 <h2 align="center">🚀 Deploy to Render (Free Hosting)</h2>
