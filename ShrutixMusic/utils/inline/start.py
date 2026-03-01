@@ -37,7 +37,7 @@ def private_panel(_):
             InlineKeyboardButton(
                 text=_["S_B_5"],
                 style=ButtonStyle.PRIMARY,
-                url="https://t.me/Rubesh_official_18",   # same as other repo
+                url="https://t.me/DENKI1234",   # same as other repo
             ),
             InlineKeyboardButton(
                 text=_["S_B_12"],               # 🌐 Language
