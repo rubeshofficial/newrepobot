@@ -15,7 +15,7 @@ HELP_1 = """<blockquote><b><u>⊚ ᴀᴅᴍɪɴ ᴄᴏᴍᴍᴀɴᴅs :</u></b><
 /seekback : ʙᴀᴄᴋᴡᴀʀᴅ sᴇᴇᴋ ᴛʜᴇ sᴛʀᴇᴀᴍ.
 /speed or /playback : ғᴏʀ ᴀᴅᴊᴜsᴛɪɴɢ ᴛʜᴇ ᴀᴜᴅɪᴏ sᴘᴇᴇᴅ ɪɴ ɢʀᴏᴜᴘ.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_2 = """<blockquote><b><u>⊚ ᴀᴜᴛʜ ᴜsᴇʀs :</u></b></blockquote>
@@ -26,7 +26,7 @@ HELP_2 = """<blockquote><b><u>⊚ ᴀᴜᴛʜ ᴜsᴇʀs :</u></b></blockquote>
 /unauth [ᴜsᴇʀɴᴀᴍᴇ/ᴜsᴇʀ_ɪᴅ] : ʀᴇᴍᴏᴠᴇ ᴀ ᴜsᴇʀ ғʀᴏᴍ ᴀᴜᴛʜ ʟɪsᴛ.
 /authusers : sʜᴏᴡ ᴀᴜᴛʜ ᴜsᴇʀs ʟɪsᴛ.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_3 = """<blockquote><b><u>⊚ ʙʀᴏᴀᴅᴄᴀsᴛ ғᴇᴀᴛᴜʀᴇ</u></b> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs] :</blockquote>
@@ -42,7 +42,7 @@ HELP_3 = """<blockquote><b><u>⊚ ʙʀᴏᴀᴅᴄᴀsᴛ ғᴇᴀᴛᴜʀᴇ</u
 
 <b>ᴇxᴀᴍᴩʟᴇ:</b> <code>/broadcast -user -assistant -pin ᴛᴇsᴛɪɴɢ</code>
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_4 = """<blockquote><b><u>⊚ ᴄʜᴀᴛ ʙʟᴀᴄᴋʟɪsᴛ</u></b> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs]</blockquote>
@@ -51,7 +51,7 @@ HELP_4 = """<blockquote><b><u>⊚ ᴄʜᴀᴛ ʙʟᴀᴄᴋʟɪsᴛ</u></b> [ᴏ
 /whitelistchat [ᴄʜᴀᴛ ɪᴅ] : ᴡʜɪᴛᴇʟɪsᴛ ᴄʜᴀᴛ.
 /blacklistedchat : sʜᴏᴡ ʟɪsᴛ ᴏғ ʙʟᴀᴄᴋʟɪsᴛᴇᴅ ᴄʜᴀᴛs.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_5 = """<u><b>⊚ ʙʟᴏᴄᴋ ᴜsᴇʀs</b></u> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs]
@@ -60,7 +60,7 @@ HELP_5 = """<u><b>⊚ ʙʟᴏᴄᴋ ᴜsᴇʀs</b></u> [ᴏɴʟʏ ғᴏʀ sᴜ�
 /unblock [ᴜsᴇʀɴᴀᴍᴇ ᴏʀ ʀᴇᴩʟʏ] : ᴜɴʙʟᴏᴄᴋ ᴜsᴇʀ.
 /blockedusers : sʜᴏᴡ ʟɪsᴛ ᴏғ ʙʟᴏᴄᴋᴇᴅ ᴜsᴇʀs.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_6 = """<blockquote><b><u>⊚ ᴄʜᴀɴɴᴇʟ ᴩʟᴀʏ ᴄᴏᴍᴍᴀɴᴅs</u></b></blockquote>
@@ -70,7 +70,7 @@ HELP_6 = """<blockquote><b><u>⊚ ᴄʜᴀɴɴᴇʟ ᴩʟᴀʏ ᴄᴏᴍᴍᴀɴ
 /cplayforce or /cvplayforce : sᴛᴏᴩ ᴀɴᴅ sᴛᴀʀᴛ ᴛʀᴀᴄᴋ.
 /channelplay [ᴄʜᴀᴛ ᴜsᴇʀɴᴀᴍᴇ/ɪᴅ] ᴏʀ [ᴅɪsᴀʙʟᴇ] : ᴄᴏɴɴᴇᴄᴛ ᴄʜᴀɴɴᴇʟ ᴀɴᴅ sᴛʀᴇᴀᴍ.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_7 = """<blockquote><b><u>⊚ ɢʟᴏʙᴀʟ ʙᴀɴ ғᴇᴀᴛᴜʀᴇ</u></b> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs]</blockquote>
@@ -79,7 +79,7 @@ HELP_7 = """<blockquote><b><u>⊚ ɢʟᴏʙᴀʟ ʙᴀɴ ғᴇᴀᴛᴜʀᴇ</u>
 /ungban [ᴜsᴇʀ] : ᴜɴʙᴀɴ ᴜsᴇʀ.
 /gbannedusers : sʜᴏᴡ ʟɪsᴛ ᴏғ ɢʟᴏʙᴀʟʟʏ ʙᴀɴɴᴇᴅ ᴜsᴇʀs.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_8 = """<b><u>⊚ ʟᴏᴏᴘ sᴛʀᴇᴀᴍ</b></u>
@@ -87,7 +87,7 @@ HELP_8 = """<b><u>⊚ ʟᴏᴏᴘ sᴛʀᴇᴀᴍ</b></u>
 /loop [enable/disable] : ᴇɴᴀʙʟᴇ/ᴅɪsᴀʙʟᴇ ʟᴏᴏᴘ.
 /loop [1,2,3,...] : ʟᴏᴏᴘ ғᴏʀ ɢɪᴠᴇɴ ᴠᴀʟᴜᴇ.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_9 = """<blockquote><b><u>⊚ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴍᴏᴅᴇ</u></b> [ᴏɴʟʏ ғᴏʀ sᴜᴅᴏᴇʀs]</blockquote>
@@ -96,7 +96,7 @@ HELP_9 = """<blockquote><b><u>⊚ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴍᴏᴅᴇ</u>
 /logger [enable/disable] : sᴛᴀʀᴛ/ᴅɪsᴀʙʟᴇ ʟᴏɢɢɪɴɢ.
 /maintenance [enable/disable] : ᴇɴᴀʙʟᴇ/ᴅɪsᴀʙʟᴇ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_10 = """<blockquote><b><u>⊚ ᴘɪɴɢ & sᴛᴀᴛs</u></b></blockquote>
@@ -106,7 +106,7 @@ HELP_10 = """<blockquote><b><u>⊚ ᴘɪɴɢ & sᴛᴀᴛs</u></b></blockquote>
 /ping : sʜᴏᴡ ᴩɪɴɢ & sʏsᴛᴇᴍ sᴛᴀᴛs.
 /stats : ʙᴏᴛ sᴛᴀᴛs.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_11 = """<blockquote><b><u>⊚ ᴩʟᴀʏ ᴄᴏᴍᴍᴀɴᴅs</u></b></blockquote>
@@ -117,14 +117,14 @@ HELP_11 = """<blockquote><b><u>⊚ ᴩʟᴀʏ ᴄᴏᴍᴍᴀɴᴅs</u></b></blo
 /play or /vplay : sᴛᴀʀᴛ ᴛʀᴀᴄᴋ
 /playforce or /vplayforce : sᴛᴏᴩ ᴀɴᴅ ʀᴇsᴛᴀʀᴛ ᴛʀᴀᴄᴋ
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_12 = """<b><u>⊚ sʜᴜғғʟᴇ ᴄᴏᴍᴍᴀɴᴅ</b></u>
 
 /shuffle : sʜᴜғғʟᴇ ǫᴜᴇᴜᴇᴅ ᴛʀᴀᴄᴋs
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_13 = """<b><u>⊚ sᴇᴇᴋ ᴄᴏᴍᴍᴀɴᴅ</b></u>
@@ -132,19 +132,19 @@ HELP_13 = """<b><u>⊚ sᴇᴇᴋ ᴄᴏᴍᴍᴀɴᴅ</b></u>
 /seek [ᴍᴍ:ss] : ғᴏʀ ᴡᴀʀᴅ sᴇᴇᴋ
 /seekback [ᴍᴍ:ss] : ʙᴀᴄᴋᴡᴀʀᴅ sᴇᴇᴋ
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_14 = """<b><u>⊚ sᴏɴɢ ᴅᴏᴡɴʟᴏᴀᴅ</b></u>
 
 /song [sᴏɴɢ ɴᴀᴍᴇ] : ᴅᴏᴡɴʟᴏᴀᴅ sᴏɴɢ
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
 
 HELP_15 = """<b><u>⊚ sᴩᴇᴇᴅ ᴄᴏᴍᴍᴀɴᴅ</b></u>
 
 /speed [0.25 - 3] : ᴀᴜᴅɪᴏ sᴘᴇᴇᴅ ᴄʜᴀɴɢᴇ
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MUSIC_BOT_WORLD'>𝐃𝐄𝐍𝐊𝐈</a></blockquote>
 """
